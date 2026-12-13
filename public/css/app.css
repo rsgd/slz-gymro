@@ -167,3 +167,14 @@ section:first-child { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .sheet, .scrim, .tri { transition: none; }
 }
+
+/* Hinweis bei Fehlern */
+.toast {
+  position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top)); z-index: 20;
+  transform: translate(-50%, calc(-100% - 60px)); visibility: hidden; transition: transform 0.25s ease, visibility 0.25s;
+  max-width: calc(100% - 32px); padding: 13px 18px;
+  border-radius: var(--radius-element); background: var(--text-primary); color: var(--bg-page);
+}
+.toast.on { transform: translate(-50%, 0); visibility: visible; }
+.sheet form { display: grid; gap: 6px; }
+.btn:disabled { opacity: 0.5; }

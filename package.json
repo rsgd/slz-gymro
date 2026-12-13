@@ -1,0 +1,25 @@
+{
+  "name": "slz-gymro",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Schichtplan für das Schüler-Selbstlernzentrum (SLZ): Eltern tragen sich ohne Login in Früh- und Spätschichten ein.",
+  "license": "MIT",
+  "author": "Raffael Stüken",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rsgd/slz-gymro.git"
+  },
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:migrate:local": "wrangler d1 migrations apply slz-gymro --local",
+    "db:migrate": "wrangler d1 migrations apply slz-gymro --remote",
+    "deploy": "wrangler pages deploy --branch main",
+    "deploy:develop": "wrangler pages deploy --branch develop"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
