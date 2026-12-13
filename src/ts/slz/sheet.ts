@@ -241,7 +241,7 @@ export default class Sheet {
     }
 
     protected badge(person: Person | undefined): Node | null {
-        return person ? createTag(person) : null;
+        return person ? createTag(person, false, true) : null;
     }
 
     protected buildCode(): DocumentFragment {
@@ -271,7 +271,7 @@ export default class Sheet {
         const mine = slot(fragment, 'mine');
         if (mine && me) {
             mine.dataset.personId = me.id;
-            fill(fragment, 'mine-tag', createTag(me));
+            fill(fragment, 'mine-tag', createTag(me, false, true));
         } else if (mine) {
             mine.hidden = true;
         }

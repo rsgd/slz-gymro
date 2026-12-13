@@ -248,13 +248,7 @@ export default class Schedule {
         fill(element, 'name', name);
         fill(element, 'time', config.shiftTimes[index] ?? null);
         fill(element, 'note', !person && data?.freed ? 'wieder frei' : null);
-        if (person) {
-            const tag = createTag(person);
-            tag.classList.add('tag--compact');
-            fill(element, 'action', tag);
-        } else {
-            fill(element, 'action', 'Eintragen');
-        }
+        fill(element, 'action', person ? createTag(person, false, true) : 'Eintragen');
 
         return element;
     }

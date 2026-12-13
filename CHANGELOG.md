@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 – 2026-12-13
+
+- Schicht-Icon überarbeitet (kleiner, grau, 4px Abstand zum Namen)
+- Kompakte Tags auch in den Karten-Titeln und bei „Ich übernehme“; Auswahl-Chips und Personenliste behalten die volle Größe
+
 ## 0.6.0 – 2026-12-13
 
 - Installierbar als App (PWA): Manifest, App-Icon „SLZ“ auf Türkis, Service Worker für den Start ohne Netz (die API wird nie zwischengespeichert)
