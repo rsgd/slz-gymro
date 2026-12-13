@@ -67,25 +67,21 @@ npm run dev
 
 Gehostet auf Cloudflare Pages, Projekt `slz-gymro`, mit D1-Datenbank `slz-gymro`.
 
-### Automatisch (GitHub Actions)
+### Automatisch (Cloudflare Git-Integration)
 
-Jeder Push deployt über [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+Cloudflare Pages ist mit `rsgd/slz-gymro` verbunden und baut bei jedem Push selbst (`npm run build`, Ausgabe `dist`, Node-Version aus `.nvmrc`):
 
 | Branch | Ziel |
 |---|---|
-| `main` | <https://slz-gymro.pages.dev>, vorher werden die D1-Migrationen eingespielt |
+| `main` | <https://slz-gymro.pages.dev> |
 | `develop` | <https://develop.slz-gymro.pages.dev> |
-| Pull Requests | nur Build, kein Deploy |
+| andere Branches und Pull Requests | eigene Vorschau-URL |
 
-Einmalig nötig ist das Repository-Secret `CLOUDFLARE_API_TOKEN`:
-
-1. In Cloudflare unter *My Profile › API Tokens › Create Token › Custom token* einen Token anlegen mit
-   - *Account › Cloudflare Pages › Edit*
-   - *Account › D1 › Edit*
-   - *Account Resources:* nur das private Konto
-2. In GitHub unter *Settings › Secrets and variables › Actions* als `CLOUDFLARE_API_TOKEN` speichern.
+Build-Logs stehen im Cloudflare-Dashboard unter *Workers & Pages › slz-gymro*. Datenbank-Migrationen laufen nicht automatisch, sondern per `npm run db:migrate`.
 
 ### Manuell
+
+Nur nötig, wenn man ohne Push deployen will:
 
 ```sh
 npx wrangler login
