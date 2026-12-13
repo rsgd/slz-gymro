@@ -29,6 +29,7 @@
     padding-inline: var(--space-225);
     border-radius: var(--radius-tag);
     color: var(--text-secondary);
+    white-space: nowrap;
 
     &[aria-pressed="true"] {
         color: var(--text-primary);

@@ -120,13 +120,8 @@ export default class Sheet {
         dialog.replaceChildren(this.build(name));
         if (!dialog.open) dialog.showModal();
 
-        // Focus the first input, otherwise the dialog itself (no focus ring on the first chip)
-        const input = dialog.querySelector<HTMLInputElement>('input');
-        if (input) {
-            input.focus();
-        } else {
-            dialog.focus();
-        }
+        // Focus the dialog itself: no keyboard popping up for inputs, no focus ring on the first chip
+        dialog.focus();
         cInfo('Sheet opened:', name);
     }
 
@@ -193,9 +188,14 @@ export default class Sheet {
         }
     }
 
-    protected shiftTitle(): string {
+    /** Same syntax as a compact row: date, shift, time */
+    protected shiftTitle(): DocumentFragment {
         const { date = '', slot: index = 0 } = this.context;
-        return `${dayLabel(date)} · ${config.shifts[index]}`;
+        const fragment = cloneTemplate('tpl-shift-title');
+        fill(fragment, 'date', dayLabel(date));
+        fill(fragment, 'name', config.shifts[index] ?? '');
+        fill(fragment, 'time', config.shiftTimes[index] ?? null);
+        return fragment;
     }
 
     protected chips(action: string, skipId?: string): DocumentFragment {
@@ -271,7 +271,7 @@ export default class Sheet {
         const mine = slot(fragment, 'mine');
         if (mine && me) {
             mine.dataset.personId = me.id;
-            fill(fragment, 'mine-tag', createTag(me, false, true));
+            mine.style.setProperty('--_highlight', `var(--tag-${me.color})`);
         } else if (mine) {
             mine.hidden = true;
         }

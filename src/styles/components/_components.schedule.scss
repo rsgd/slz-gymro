@@ -38,7 +38,7 @@
 // 2. Same headline style as the group name in the header
 .month {
     @include text-style("headline"); // [2]
-    @include glass(1rem);
+    @include glass(0.375rem);
     position: sticky; // [1]
     inset-block-start: max(var(--space-100), env(safe-area-inset-top)); // [1]
     z-index: map.get($z-index, month);
@@ -111,10 +111,12 @@
     color: var(--text-secondary);
 }
 
+// Shift name and time in the lighter tone, the date stays primary
 .shift__label {
     display: flex;
     align-items: center;
     gap: var(--space-100);
+    color: var(--text-secondary);
 }
 
 // Self-made quarter circle (Figma: icon/Schicht), 4px to the shift name
@@ -128,8 +130,6 @@
     stroke-width: 1.4;
 }
 
-.shift__time,
-.shift__note,
 .shift__action {
     color: var(--text-secondary);
 }

@@ -157,7 +157,8 @@ export default class Schedule {
             (sum, d) => sum + config.shifts.filter((_, i) => !this.personAt(d, i)).length,
             0,
         );
-        return free ? `${free} offen` : 'alles besetzt';
+        if (!free) return 'alles besetzt';
+        return free === 1 ? '1 Schicht offen' : `${free} Schichten offen`;
     }
 
     /* Compact list (Meine / Offen) */
@@ -179,7 +180,6 @@ export default class Schedule {
         const { filter, me } = this.store;
         const data = this.store.shiftAt(date, index);
         const mine = Boolean(me && data?.personId === me.id);
-        const freed = !data?.personId && Boolean(data?.freed);
 
         if (filter === 'mine' && !mine) return null;
         if (filter === 'open' && data?.personId) return null;
@@ -190,8 +190,7 @@ export default class Schedule {
 
         fill(element, 'date', dayLabel(date));
         fill(element, 'name', name);
-        fill(element, 'time', freed ? null : (config.shiftTimes[index] ?? null));
-        fill(element, 'note', freed ? 'wieder frei' : null);
+        fill(element, 'time', config.shiftTimes[index] ?? null);
 
         const action = slot(element, 'action');
         if (action && mine) {
@@ -247,7 +246,6 @@ export default class Schedule {
 
         fill(element, 'name', name);
         fill(element, 'time', config.shiftTimes[index] ?? null);
-        fill(element, 'note', !person && data?.freed ? 'wieder frei' : null);
         fill(element, 'action', person ? createTag(person, false, true) : 'Eintragen');
 
         return element;

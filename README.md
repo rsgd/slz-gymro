@@ -9,7 +9,7 @@ Schichtplan für das Schüler-Selbstlernzentrum (SLZ) der Freitagsgruppe. Eltern
 
 - Freitage der nächsten 20 Wochen, gruppiert nach Monat. Die Monate bleiben beim Scrollen oben stehen. Jeder Tag ist eine Karte mit beiden Schichten.
 - Freie Schicht antippen: selbst übernehmen oder jemand anderen eintragen.
-- Besetzte Schicht antippen: Person ändern oder die Schicht freigeben, danach steht dort „wieder frei“.
+- Besetzte Schicht antippen: Person ändern oder die Schicht freigeben.
 - `···` am Tag: Termin mit Grund schließen (z. B. Schulfest) oder wieder öffnen.
 - Personen haben eindeutige Farben (16 Stück: Antwerp und Luzern). Eine vergebene Farbe kann niemand zweites wählen.
 - Installierbar als App (PWA): im Browser „Zum Home-Bildschirm“. Icon „SLZ“ auf Türkis.

@@ -47,8 +47,11 @@ export default class NavFilter {
     }
 
     protected render(): void {
+        // The active filter spells out "… Schichten"
         for (const item of this.items) {
-            item.setAttribute('aria-pressed', String(item.dataset.filter === this.store.filter));
+            const active = item.dataset.filter === this.store.filter;
+            item.setAttribute('aria-pressed', String(active));
+            item.textContent = (active ? item.dataset.labelActive : item.dataset.label) ?? '';
         }
     }
 }
