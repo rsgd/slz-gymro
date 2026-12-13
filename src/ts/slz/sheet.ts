@@ -96,6 +96,31 @@ export default class Sheet {
             const submit = form.querySelector<HTMLButtonElement>('[type="submit"]');
             this.runBusy(submit, () => this.handleSubmit(form));
         });
+
+        // iOS keeps fixed elements on the layout viewport when the keyboard opens,
+        // so the sheet would float above a gap. Follow the visual viewport instead.
+        const viewport = window.visualViewport;
+        if (viewport) {
+            const follow = (): void => this.followViewport(viewport);
+            viewport.addEventListener('resize', follow);
+            viewport.addEventListener('scroll', follow);
+        }
+    }
+
+    protected followViewport(viewport: VisualViewport): void {
+        const dialog = this.dialog;
+        if (!dialog) return;
+
+        // Layout viewport height: fixed elements are positioned against it
+        const layout = document.documentElement.clientHeight;
+        const keyboard = Math.max(0, layout - viewport.height - viewport.offsetTop);
+        if (keyboard < 1) {
+            dialog.style.removeProperty('--sheet-keyboard');
+            dialog.style.removeProperty('--sheet-viewport');
+            return;
+        }
+        dialog.style.setProperty('--sheet-keyboard', `${keyboard}px`);
+        dialog.style.setProperty('--sheet-viewport', `${viewport.height}px`);
     }
 
     protected registerPubSubEvents(): void {

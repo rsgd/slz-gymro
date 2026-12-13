@@ -184,6 +184,11 @@
     min-inline-size: 0;
 }
 
+.shift__time,
+.list-row__secondary {
+    white-space: nowrap;
+}
+
 .list-row__secondary,
 .list-row__action {
     color: var(--text-secondary);
