@@ -25,4 +25,4 @@ Gleiche Konventionen wie studio-voile (`HTML-CSS-GUIDE.md`, `TYPESCRIPT-GUIDE.md
 ## Hinweise
 
 - Vorschau (`develop`) und Produktion teilen sich die D1-Datenbank.
-- Deploys laufen per `wrangler pages deploy`, nicht automatisch per Git.
+- Deploys laufen automatisch per GitHub Action bei Push auf `main` (Produktion, inkl. D1-Migrationen) und `develop` (Vorschau). Manuell geht es weiter mit `npm run deploy`.
