@@ -13,18 +13,31 @@ Schichtplan für das Schüler-Selbstlernzentrum (SLZ) der Freitagsgruppe. Eltern
 - `···` am Tag: Termin mit Grund schließen (z. B. Schulfest) oder wieder öffnen.
 - Filter unten: Alle, Meine, Offen.
 - „Hallo …“ im Kopf: eigenen Namen wählen (wird pro Gerät gemerkt) und Personen verwalten, also hinzufügen, Name und Farbe ändern oder mit Passwort entfernen.
-- Gesetzliche Feiertage in NRW werden berechnet und ausgegraut. Schulferien trägt man in `CONFIG.ferien` in `public/js/app.js` ein.
+- Gesetzliche Feiertage in NRW werden berechnet und ausgegraut. Schulferien trägt man in `config.ferien` in `src/ts/slz/config.ts` ein.
+- Dark Mode folgt der Systemeinstellung (`prefers-color-scheme`).
 
 ## Aufbau
 
 | Pfad | Inhalt |
 |---|---|
-| `public/` | Statisches Frontend (HTML, CSS, Vanilla JS, ohne Build) |
-| `functions/api/[[path]].js` | API als Cloudflare Pages Function |
+| `index.html` | Markup inklusive aller `<template>`-Elemente für Liste und Sheets |
+| `src/ts/` | TypeScript: `humans/` wiederverwendbare Helfer, `slz/` Projektmodule |
+| `src/styles/` | SCSS nach ITCSS (settings, tools, generic, elements, components, utilities) |
+| `public/` | Statische Dateien, die Vite unverändert nach `dist/` kopiert |
+| `functions/api/[[path]].ts` | API als Cloudflare Pages Function |
 | `migrations/` | Datenbankschema für Cloudflare D1 |
 | `wrangler.toml` | Pages-Konfiguration mit D1-Binding `DB` |
 
-Die CSS-Variablen in `public/css/app.css` entsprechen den Figma-Variablen der Collection „SLZ E“.
+Die Design-Tokens in `src/styles/settings/_settings.tokens.scss` entsprechen den Figma-Variablen der Collection „SLZ E“ mit den Modi Light und Dark.
+
+### Konventionen
+
+Übernommen aus studio-voile (`HTML-CSS-GUIDE.md`, `TYPESCRIPT-GUIDE.md`):
+
+- **CSS:** ITCSS-Schichten, BEM (`.block__element--modifier`), Zustände als `is-*`, Werte aus Custom Properties, `rem` und logische Properties, Animationen nur bei `prefers-reduced-motion: no-preference`.
+- **Markup:** Semantisches HTML, natives `<dialog>` für Sheets, Labels für alle Felder, Markup in `<template>` statt in JavaScript-Strings.
+- **TypeScript:** Jedes Modul ist ein Singleton (`getInstance()`), Module sprechen über PubSub miteinander (`store.updated`, `sheet.requested`, `toast.show`), DOM-Hooks als `.js-*`, Logging nur im Dev-Modus über `cInfo()` und Co.
+- **Format:** 4 Leerzeichen, Prettier (`npm run format`).
 
 ### API
 
@@ -48,7 +61,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Dann <http://localhost:8788> öffnen.
+`npm run dev` startet Vite auf <http://localhost:5173> (mit Hot Reload) und die API mit Wrangler auf Port 8788. Vite leitet `/api` dorthin weiter. Den fertigen Build prüft `npm run preview` auf <http://localhost:8788>.
 
 ## Deploy
 
@@ -57,8 +70,8 @@ Gehostet auf Cloudflare Pages, Projekt `slz-gymro`, mit D1-Datenbank `slz-gymro`
 ```sh
 npx wrangler login
 npm run db:migrate        # Migrationen auf die echte Datenbank
-npm run deploy            # Branch main → slz-gymro.pages.dev
-npm run deploy:develop    # Branch develop → develop.slz-gymro.pages.dev
+npm run deploy            # Build + Branch main → slz-gymro.pages.dev
+npm run deploy:develop    # Build + Branch develop → develop.slz-gymro.pages.dev
 ```
 
 Secrets setzt man einmalig pro Umgebung:

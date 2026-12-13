@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – 2026-12-13
+
+- Dark Mode nach Figma-Hauptentwurf E, folgt der Systemeinstellung
+- Umbau auf Vite, TypeScript und SCSS nach den Konventionen von studio-voile
+- Sheets als native `<dialog>`-Elemente, Markup in `<template>`-Elementen
+- API als getypte Pages Function in TypeScript
+
 ## 0.1.0 – 2026-12-13
 
 - Erste Version: Schichtplan für Freitage mit Früh- und Spätschicht

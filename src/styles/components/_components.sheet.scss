@@ -1,0 +1,94 @@
+@use "settings/settings.tokens" as *;
+@use "tools/tools.mixins" as *;
+
+/*------------------------------------*\
+  #SHEET
+  Bottom sheet on the native <dialog> element
+\*------------------------------------*/
+
+/**
+ * States:
+ * 1) [open] slides in from the bottom
+ * 2) .is-closing slides out, JS closes the dialog on animationend
+ */
+.sheet {
+    position: fixed;
+    inset-block: auto 0;
+    inline-size: 100%;
+    max-inline-size: $max-width;
+    max-block-size: 92dvh;
+    margin-inline: auto;
+    padding: 0;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    color: var(--text-primary);
+    background-color: var(--bg-sheet);
+
+    &::backdrop {
+        @include glass(1.125rem);
+        background-color: var(--bg-scrim);
+    }
+
+    @include animate() {
+        &[open] {
+            animation: sheet-in 0.25s ease; // [1]
+
+            &::backdrop {
+                animation: fade-in 0.25s ease;
+            }
+        }
+
+        &.is-closing {
+            animation: sheet-out 0.2s ease forwards; // [2]
+
+            &::backdrop {
+                animation: fade-out 0.2s ease forwards;
+            }
+        }
+    }
+}
+
+.sheet__body {
+    display: grid;
+    gap: var(--space-75);
+    padding-inline: var(--space-150);
+    padding-block-end: calc(var(--space-400) + env(safe-area-inset-bottom) * 0.5);
+}
+
+.sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--size-element);
+}
+
+.sheet__title {
+    @include text-style("strong");
+}
+
+.sheet__label {
+    padding-block: var(--space-225) var(--space-50);
+    color: var(--text-secondary);
+}
+
+.sheet__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-75);
+    padding-block-end: var(--space-300);
+}
+
+.sheet__list {
+    display: grid;
+    gap: var(--space-75);
+}
+
+.sheet__error {
+    color: var(--tag-8);
+}
+
+// Space between content and the action buttons
+.sheet__actions {
+    margin-block-start: var(--space-225);
+}

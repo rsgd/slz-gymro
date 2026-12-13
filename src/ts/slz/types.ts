@@ -1,0 +1,39 @@
+export interface Person {
+    id: string;
+    name: string;
+    color: number;
+}
+
+export interface Shift {
+    date: string;
+    slot: number;
+    personId: string | null;
+    freed: number;
+}
+
+export interface Closure {
+    date: string;
+    reason: string;
+}
+
+export interface ScheduleData {
+    people: Person[];
+    shifts: Shift[];
+    closures: Closure[];
+}
+
+export type Filter = 'all' | 'mine' | 'open';
+
+export type SheetName = 'code' | 'shift' | 'change' | 'day' | 'who' | 'people' | 'edit' | 'remove';
+
+export interface SheetContext {
+    date?: string;
+    slot?: number;
+    personId?: string;
+    error?: string;
+}
+
+export interface SheetRequest {
+    name: SheetName;
+    context?: SheetContext;
+}

@@ -1,0 +1,40 @@
+/*------------------------------------*\
+  #FIELD
+\*------------------------------------*/
+
+// 1. 16px prevents iOS from zooming into the input
+.field {
+    inline-size: 100%;
+    block-size: var(--size-element);
+    padding-inline: var(--space-225);
+    border: 0;
+    border-radius: var(--radius-element);
+    font-size: 1rem; // [1]
+    color: var(--text-primary);
+    background-color: var(--bg-element);
+
+    &::placeholder {
+        color: var(--text-secondary);
+    }
+}
+
+/* Color swatches */
+
+.swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-100);
+    padding-block: var(--space-150);
+}
+
+.swatches__item {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border-radius: var(--radius-tag);
+    background-color: var(--_tag-color);
+
+    &[aria-pressed="true"] {
+        outline: 0.09375rem solid var(--text-primary);
+        outline-offset: 0.125rem;
+    }
+}

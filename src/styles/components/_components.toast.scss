@@ -1,0 +1,32 @@
+@use "sass:map";
+@use "settings/settings.z-index" as *;
+@use "tools/tools.mixins" as *;
+
+/*------------------------------------*\
+  #TOAST
+\*------------------------------------*/
+
+.toast {
+    position: fixed;
+    inset-inline-start: 50%;
+    inset-block-start: max(var(--space-200), env(safe-area-inset-top));
+    z-index: map.get($z-index, toast);
+    max-inline-size: calc(100% - 2rem);
+    padding: var(--space-175) var(--space-225);
+    border-radius: var(--radius-element);
+    color: var(--bg-page);
+    background-color: var(--text-primary);
+    visibility: hidden;
+    transform: translate(-50%, calc(-100% - 4rem));
+
+    @include animate() {
+        transition:
+            transform 0.25s ease,
+            visibility 0.25s;
+    }
+
+    &.is-visible {
+        visibility: visible;
+        transform: translate(-50%, 0);
+    }
+}
