@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 – 2026-12-13
+
+- Deployment über die Git-Integration von Cloudflare Pages statt GitHub Actions
+
 ## 0.3.0 – 2026-12-13
 
 - Automatisches Deployment per GitHub Actions: `main` → Produktion, `develop` → Vorschau
