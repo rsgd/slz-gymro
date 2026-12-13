@@ -1,6 +1,6 @@
 {
   "name": "slz-gymro",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Schichtplan für das Schüler-Selbstlernzentrum (SLZ): Eltern tragen sich ohne Login in Früh- und Spätschichten ein.",
   "license": "MIT",

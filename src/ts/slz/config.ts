@@ -4,6 +4,7 @@
 export const config = {
     group: 'Freitagsgruppe',
     shifts: ['Früh', 'Spät'],
+    shiftTimes: ['09:30–11:30', '11:30–13:30'],
     weekday: 5, // Friday
     weeksAhead: 20, // Number of weeks shown from today
     tagColors: 8,

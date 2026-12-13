@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 – 2026-12-13
+
+- Jeder Tag ist eine Karte: Datum und Schichten, getrennt durch feine Linien
+- Schichten zeigen Pfeil und Uhrzeit (Früh 09:30–11:30, Spät 11:30–13:30)
+- Tags in der Übersicht kleiner und bündig mit der Linie; Auswahl-Chips behalten ihre Größe
+
 ## 0.3.1 – 2026-12-13
 
 - Deployment über die Git-Integration von Cloudflare Pages statt GitHub Actions
