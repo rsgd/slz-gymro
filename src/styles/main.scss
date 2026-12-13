@@ -47,12 +47,14 @@
 @use "components/components.head" as *;
 @use "components/components.dots" as *;
 @use "components/components.schedule" as *;
+@use "components/components.shift-icon" as *;
 @use "components/components.tag" as *;
 @use "components/components.nav-filter" as *;
 @use "components/components.btn" as *;
 @use "components/components.field" as *;
 @use "components/components.sheet" as *;
 @use "components/components.toast" as *;
+@use "components/components.confetti" as *;
 
 // UTILITIES
 @use "utilities/utilities.accessibility" as *;

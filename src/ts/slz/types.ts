@@ -16,10 +16,18 @@ export interface Closure {
     reason: string;
 }
 
+/** School holidays, loaded by the API from openholidaysapi.org */
+export interface Ferien {
+    from: string;
+    to: string;
+    name: string;
+}
+
 export interface ScheduleData {
     people: Person[];
     shifts: Shift[];
     closures: Closure[];
+    ferien?: Ferien[];
 }
 
 export type Filter = 'all' | 'mine' | 'open';
@@ -36,4 +44,11 @@ export interface SheetContext {
 export interface SheetRequest {
     name: SheetName;
     context?: SheetContext;
+}
+
+/** Payload of `shift.assigned` */
+export interface ShiftAssigned {
+    date: string;
+    slot: number;
+    color: number;
 }

@@ -1,60 +1,75 @@
 # SLZ Schichtplan
 
-Schichtplan für das Schüler-Selbstlernzentrum (SLZ) der Freitagsgruppe. Eltern tragen sich pro Freitag in die Früh- oder Spätschicht ein. Es gibt keine Accounts, nur einen gemeinsamen Zugangscode.
+Ein einfacher Schichtplan für Gruppen im Schüler-Selbstlernzentrum (SLZ). Eltern oder Helfende tragen sich für feste Termine in Schichten ein, zum Beispiel jeden Freitag in eine Früh- und eine Spätschicht. Es gibt keine Accounts und keine persönlichen Passwörter: Die Gruppe teilt sich einen Zugangscode.
 
-**Live:** <https://slz-gymro.pages.dev>  
-**Design:** Figma „SLZ ROKI“, Seite „Hauptentwurf E“
+Die App läuft im Browser und lässt sich wie eine App auf dem Handy installieren. Jede Gruppe betreibt ihre eigene Kopie mit eigenem Code und eigener Datenbank.
 
-## Funktionen
+## Was die App kann
 
-- Freitage der nächsten 20 Wochen, gruppiert nach Monat. Die Monate bleiben beim Scrollen oben stehen. Jeder Tag ist eine Karte mit beiden Schichten.
-- Freie Schicht antippen: selbst übernehmen oder jemand anderen eintragen.
-- Besetzte Schicht antippen: Person ändern oder die Schicht freigeben, danach steht dort „wieder frei“.
-- `···` am Tag: Termin mit Grund schließen (z. B. Schulfest) oder wieder öffnen.
-- Personen haben eindeutige Farben (16 Stück: Antwerp und Luzern). Eine vergebene Farbe kann niemand zweites wählen.
-- Installierbar als App (PWA): im Browser „Zum Home-Bildschirm“. Icon „SLZ“ auf Türkis.
-- Filter unten: Alle, Meine, Offen. „Meine“ und „Offen“ zeigen eine kompakte Liste mit einer Zeile pro Schicht (Datum, Schicht, Uhrzeit).
-- „Hallo …“ im Kopf: eigenen Namen wählen (wird pro Gerät gemerkt) und Personen verwalten, also hinzufügen, Name und Farbe ändern oder mit Passwort entfernen.
-- Gesetzliche Feiertage in NRW werden berechnet und ausgegraut. Schulferien trägt man in `config.ferien` in `src/ts/slz/config.ts` ein.
-- Dark Mode folgt der Systemeinstellung (`prefers-color-scheme`).
+- **Termine:** Zeigt die Termine der nächsten sechs Monate, gruppiert nach Monat. Jeder Termin ist eine Karte mit seinen Schichten und Uhrzeiten.
+- **Eintragen:** Freie Schicht antippen und selbst übernehmen oder jemand anderen eintragen. Eine kleine Konfetti-Animation bestätigt das.
+- **Ändern:** Besetzte Schicht antippen, um die Person zu wechseln oder die Schicht wieder freizugeben.
+- **Termine schließen:** Über `···` an einem Termin lässt er sich mit Grund schließen (z. B. Schulfest) und später wieder öffnen.
+- **Filter:** Unten wählt man zwischen allen Schichten, den eigenen und den offenen. „Meine“ und „Offen“ zeigen eine kompakte Liste.
+- **Personen:** Jede Person hat eine eigene Farbe, keine Farbe ist doppelt vergeben (16 Farben). Personen lassen sich anlegen und bearbeiten. Entfernen braucht ein zusätzliches Admin-Passwort.
+- **„Wer bin ich?“:** Jedes Gerät merkt sich, wer es benutzt. Oben steht dann eine Begrüßung mit Namen, bei jedem Besuch in einer anderen Sprache.
+- **Feiertage und Ferien:** Werden automatisch ausgegraut, siehe unten.
+- **App und Dark Mode:** Im Browser „Zum Home-Bildschirm hinzufügen“ installiert die App. Hell und dunkel folgen der Einstellung des Geräts.
 
-## Aufbau
+## Termine, Feiertage und Ferien
 
-| Pfad | Inhalt |
+Die App zeigt alle Termine ab heute bis sechs Monate im Voraus. Vergangene Termine verschwinden aus der Ansicht, bleiben aber in der Datenbank erhalten.
+
+**Gesetzliche Feiertage** berechnet die App selbst, ohne etwas zu laden. Voreingestellt sind die Feiertage in Nordrhein-Westfalen.
+
+**Schulferien** kommen automatisch aus dem öffentlichen Kalender der [OpenHolidays API](https://www.openholidaysapi.org) (kostenlos, ohne Anmeldung). So muss niemand die Ferien jedes Jahr nachtragen:
+
+- Beim Öffnen der App holt der Server die Ferien für den angezeigten Zeitraum.
+- Cloudflare speichert die Antwort einen Tag lang zwischen. Die OpenHolidays API wird also höchstens einmal am Tag gefragt, nicht bei jedem Aufruf.
+- Ist der Kalender nicht erreichbar, funktioniert die App weiter, nur ohne ausgegraute Ferien.
+- Zusätzliche freie Tage, die in keinem Kalender stehen (z. B. bewegliche Ferientage der Schule), kann man in der Konfiguration ergänzen.
+
+Bei jedem Öffnen lädt die App den aktuellen Stand (Personen, Schichten, geschlossene Termine, Ferien) frisch vom Server. Schichten werden nie auf dem Gerät zwischengespeichert, damit alle immer denselben Stand sehen.
+
+## Für die eigene Gruppe einrichten
+
+Voraussetzung ist ein kostenloses Konto bei [Cloudflare](https://dash.cloudflare.com) (Pages und D1-Datenbank) und [Node.js](https://nodejs.org) ab Version 22.
+
+### 1. Anpassen
+
+| Was | Wo |
 |---|---|
-| `index.html` | Markup inklusive aller `<template>`-Elemente für Liste und Sheets |
-| `src/ts/` | TypeScript: `humans/` wiederverwendbare Helfer, `slz/` Projektmodule |
-| `src/styles/` | SCSS nach ITCSS (settings, tools, generic, elements, components, utilities) |
-| `public/` | Statische Dateien, die Vite unverändert nach `dist/` kopiert |
-| `functions/api/[[path]].ts` | API als Cloudflare Pages Function |
-| `migrations/` | Datenbankschema für Cloudflare D1 |
-| `wrangler.toml` | Pages-Konfiguration mit D1-Binding `DB` |
+| Name der Gruppe, Wochentag, Schichten und Uhrzeiten, Monate im Voraus, extra freie Tage, Begrüßungen | `src/ts/slz/config.ts` |
+| Bundesland für die Schulferien (`FERIEN_REGION`, z. B. `DE-BY`, `DE-HE`), Anzahl der Schichten | `functions/api/[[path]].ts` |
+| Gesetzliche Feiertage (falls nicht NRW) | `holidays()` in `src/ts/slz/calendar.ts` |
+| Überschrift und Seitentitel | `index.html` |
+| App-Name und Icon | `public/manifest.webmanifest`, `public/icons/` |
+| Projekt- und Datenbankname | `wrangler.toml` und die `db:*`-Befehle in `package.json` |
 
-Die Design-Tokens in `src/styles/settings/_settings.tokens.scss` entsprechen den Figma-Variablen der Collection „SLZ E“ mit den Modi Light und Dark.
+### 2. Datenbank und Projekt anlegen
 
-### Konventionen
+```sh
+npm install
+npx wrangler login
+npx wrangler d1 create mein-schichtplan     # die ausgegebene database_id in wrangler.toml eintragen
+npm run db:migrate                          # Tabellen anlegen
+npm run deploy                              # bauen und veröffentlichen
+```
 
-Übernommen aus studio-voile (`HTML-CSS-GUIDE.md`, `TYPESCRIPT-GUIDE.md`):
+### 3. Zugangscode und Admin-Passwort setzen
 
-- **CSS:** ITCSS-Schichten, BEM (`.block__element--modifier`), Zustände als `is-*`, Werte aus Custom Properties, `rem` und logische Properties, Animationen nur bei `prefers-reduced-motion: no-preference`.
-- **Markup:** Semantisches HTML, natives `<dialog>` für Sheets, Labels für alle Felder, Markup in `<template>` statt in JavaScript-Strings.
-- **TypeScript:** Jedes Modul ist ein Singleton (`getInstance()`), Module sprechen über PubSub miteinander (`store.updated`, `sheet.requested`, `toast.show`), DOM-Hooks als `.js-*`, Logging nur im Dev-Modus über `cInfo()` und Co.
-- **Format:** 4 Leerzeichen, Prettier (`npm run format`).
+```sh
+npx wrangler pages secret put ACCESS_CODE --project-name mein-schichtplan
+npx wrangler pages secret put ADMIN_PASSWORD --project-name mein-schichtplan
+```
 
-### API
+Den Zugangscode bekommt die ganze Gruppe. Das Admin-Passwort braucht nur, wer Personen entfernen darf.
 
-Alle Anfragen brauchen den Header `X-Access-Code`.
+### Automatisch veröffentlichen
 
-| Methode | Pfad | Zweck |
-|---|---|---|
-| `GET` | `/api/state` | Personen, Schichten und geschlossene Termine |
-| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId }`) oder freigeben (`{ personId: null }`) |
-| `PUT` / `DELETE` | `/api/closures/:datum` | Termin schließen (`{ reason }`) oder wieder öffnen |
-| `POST` | `/api/people` | Person anlegen (`{ name, color }`) |
-| `PATCH` | `/api/people/:id` | Name oder Farbe ändern |
-| `DELETE` | `/api/people/:id` | Person entfernen, braucht zusätzlich `X-Admin-Password` |
+Optional lässt sich das Cloudflare-Projekt mit einem Git-Repository verbinden (*Workers & Pages › Projekt › Settings › Builds*). Dann baut Cloudflare bei jedem Push selbst: Build-Befehl `npm run build`, Ausgabeordner `dist`. Der Haupt-Branch geht live, andere Branches bekommen eine eigene Vorschau-Adresse. Datenbank-Änderungen (`migrations/`) muss man weiterhin per `npm run db:migrate` einspielen.
 
-## Lokal entwickeln
+## Lokal ausprobieren
 
 ```sh
 npm install
@@ -63,50 +78,37 @@ npm run db:migrate:local
 npm run dev
 ```
 
-`npm run dev` startet Vite auf <http://localhost:5173> (mit Hot Reload) und die API mit Wrangler auf Port 8788. Vite leitet `/api` dorthin weiter. Den fertigen Build prüft `npm run preview` auf <http://localhost:8788>.
+Die App läuft dann auf <http://localhost:5173>. Den fertigen Build zeigt `npm run preview` auf <http://localhost:8788>.
 
-## Deploy
+## Technik
 
-Gehostet auf Cloudflare Pages, Projekt `slz-gymro`, mit D1-Datenbank `slz-gymro`.
+- **Frontend:** HTML, TypeScript und SCSS, gebaut mit Vite, ohne Framework.
+- **Backend:** Eine Cloudflare Pages Function (`functions/api/[[path]].ts`) mit einer D1-Datenbank (SQLite).
+- **Offline:** Ein Service Worker hält die App-Hülle bereit, die Daten kommen immer frisch vom Server.
 
-### Automatisch (Cloudflare Git-Integration)
-
-Cloudflare Pages ist mit `rsgd/slz-gymro` verbunden und baut bei jedem Push selbst (`npm run build`, Ausgabe `dist`, Node-Version aus `.nvmrc`):
-
-| Branch | Ziel |
+| Ordner | Inhalt |
 |---|---|
-| `main` | <https://slz-gymro.pages.dev> |
-| `develop` | <https://develop.slz-gymro.pages.dev> |
-| andere Branches und Pull Requests | eigene Vorschau-URL |
+| `index.html` | Markup, inklusive aller Vorlagen (`<template>`) |
+| `src/ts/` | Programmlogik |
+| `src/styles/` | Gestaltung; Farben und Abstände in `settings/_settings.tokens.scss` |
+| `public/` | Icons, Manifest, Service Worker |
+| `functions/` | API |
+| `migrations/` | Datenbankschema |
 
-Build-Logs stehen im Cloudflare-Dashboard unter *Workers & Pages › slz-gymro*. Datenbank-Migrationen laufen nicht automatisch, sondern per `npm run db:migrate`.
+### API
 
-### Manuell
+Alle Anfragen brauchen den Header `X-Access-Code`.
 
-Nur nötig, wenn man ohne Push deployen will:
+| Methode | Pfad | Zweck |
+|---|---|---|
+| `GET` | `/api/state` | Personen, kommende Schichten, geschlossene Termine und Schulferien |
+| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId }`) oder freigeben (`{ personId: null }`) |
+| `PUT` / `DELETE` | `/api/closures/:datum` | Termin schließen (`{ reason }`) oder wieder öffnen |
+| `POST` | `/api/people` | Person anlegen (`{ name, color }`) |
+| `PATCH` | `/api/people/:id` | Name oder Farbe ändern |
+| `DELETE` | `/api/people/:id` | Person entfernen, braucht zusätzlich `X-Admin-Password` |
 
-```sh
-npx wrangler login
-npm run db:migrate        # Migrationen auf die echte Datenbank
-npm run deploy            # Build + Branch main → slz-gymro.pages.dev
-npm run deploy:develop    # Build + Branch develop → develop.slz-gymro.pages.dev
-```
-
-### Secrets
-
-Einmalig pro Umgebung (Produktion und Vorschau):
-
-```sh
-npx wrangler pages secret put ACCESS_CODE --project-name slz-gymro
-npx wrangler pages secret put ADMIN_PASSWORD --project-name slz-gymro
-```
-
-## Branches und Versionen
-
-- `main`: Produktion
-- `develop`: Entwicklung, wird nach `main` gemergt
-
-Die Version steht in `package.json` und folgt [SemVer](https://semver.org/lang/de/). Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
+Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

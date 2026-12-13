@@ -3,6 +3,7 @@ import { ApiError } from '@ts/slz/api';
 import { config } from '@ts/slz/config';
 import { dayLabel } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
+import { markShiftIcon } from '@ts/slz/shift-icon';
 import {
     cInfo,
     cloneTemplate,
@@ -120,13 +121,8 @@ export default class Sheet {
         dialog.replaceChildren(this.build(name));
         if (!dialog.open) dialog.showModal();
 
-        // Focus the first input, otherwise the dialog itself (no focus ring on the first chip)
-        const input = dialog.querySelector<HTMLInputElement>('input');
-        if (input) {
-            input.focus();
-        } else {
-            dialog.focus();
-        }
+        // Focus the dialog itself: no keyboard popping up for inputs, no focus ring on the first chip
+        dialog.focus();
         cInfo('Sheet opened:', name);
     }
 
@@ -193,9 +189,15 @@ export default class Sheet {
         }
     }
 
-    protected shiftTitle(): string {
+    /** Same syntax as a compact row: date, shift, time */
+    protected shiftTitle(): DocumentFragment {
         const { date = '', slot: index = 0 } = this.context;
-        return `${dayLabel(date)} · ${config.shifts[index]}`;
+        const fragment = cloneTemplate('tpl-shift-title');
+        fill(fragment, 'date', dayLabel(date));
+        fill(fragment, 'name', config.shifts[index] ?? '');
+        fill(fragment, 'time', config.shiftTimes[index] ?? null);
+        markShiftIcon(fragment, index);
+        return fragment;
     }
 
     protected chips(action: string, skipId?: string): DocumentFragment {
@@ -271,7 +273,7 @@ export default class Sheet {
         const mine = slot(fragment, 'mine');
         if (mine && me) {
             mine.dataset.personId = me.id;
-            fill(fragment, 'mine-tag', createTag(me, false, true));
+            mine.style.setProperty('--_highlight', `var(--tag-${me.color})`);
         } else if (mine) {
             mine.hidden = true;
         }
@@ -360,10 +362,15 @@ export default class Sheet {
             case 'close':
                 this.close();
                 break;
-            case 'assign':
+            case 'assign': {
                 this.close();
-                await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                const person = this.store.person(personId);
+                if (ok && person && date !== undefined && index !== undefined) {
+                    publish('shift.assigned', { date, slot: index, color: person.color });
+                }
                 break;
+            }
             case 'change':
                 this.open('change');
                 break;

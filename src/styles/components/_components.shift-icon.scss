@@ -1,0 +1,33 @@
+@use 'settings/settings.tokens' as *;
+
+/*------------------------------------*\
+  #SHIFT-ICON
+  Circle with one half filled (Figma: icon/Tageszeit, Stil=Links/Rechts)
+\*------------------------------------*/
+
+/**
+ * 1) 6px to the shift name, whatever gap the parent uses
+ * 2) Früh fills the left half, Spät (--late) the right one
+ * 3) $shift-icon-rotation: 90deg turns it into Stil=Hälfte (Früh top, Spät bottom)
+ */
+.shift-icon {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    margin-inline-end: calc(var(--space-75) - var(--space-100)); // [1]
+    transform: rotate($shift-icon-rotation); // [3]
+
+    circle {
+        fill: none;
+        stroke: var(--text-secondary);
+        stroke-width: 1;
+    }
+}
+
+.shift-icon__fill {
+    fill: var(--text-secondary);
+}
+
+.shift-icon--late {
+    transform: rotate($shift-icon-rotation) scaleX(-1); // [2]
+}

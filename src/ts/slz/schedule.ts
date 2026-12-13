@@ -2,6 +2,7 @@ import Store from '@ts/slz/store';
 import { config, MONTHS } from '@ts/slz/config';
 import { dayLabel, offReason, upcomingDates } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
+import { markShiftIcon } from '@ts/slz/shift-icon';
 import { cloneTemplate, fill, firstElement, publish, slot, subscribe } from '@ts/humans/helper';
 
 /**
@@ -27,6 +28,7 @@ export default class Schedule {
         offClass: 'is-off',
         takenClass: 'is-taken',
         compactClass: 'schedule--compact',
+        continuedClass: 'list-row--continued',
     };
 
     protected store = Store.getInstance();
@@ -85,7 +87,7 @@ export default class Schedule {
     }
 
     protected isOff(date: string): boolean {
-        return Boolean(this.store.closedReason(date) || offReason(date));
+        return Boolean(this.store.closedReason(date) || offReason(date, this.store.ferien));
     }
 
     protected isVisible(date: string): boolean {
@@ -134,7 +136,9 @@ export default class Schedule {
         const days = slot(fragment, 'days');
         if (days) {
             days.append(
-                ...(this.isCompact ? [this.renderList(visible)] : visible.map((d) => this.renderDay(d))),
+                ...(this.isCompact
+                    ? [this.renderList(visible)]
+                    : visible.map((d) => this.renderDay(d))),
             );
         }
 
@@ -157,7 +161,8 @@ export default class Schedule {
             (sum, d) => sum + config.shifts.filter((_, i) => !this.personAt(d, i)).length,
             0,
         );
-        return free ? `${free} offen` : 'alles besetzt';
+        if (!free) return 'alles besetzt';
+        return free === 1 ? '1 Schicht offen' : `${free} Schichten offen`;
     }
 
     /* Compact list (Meine / Offen) */
@@ -166,9 +171,14 @@ export default class Schedule {
         const element = firstElement(cloneTemplate('tpl-list'));
 
         for (const date of dates) {
+            let first = true;
             config.shifts.forEach((name, i) => {
                 const row = this.renderRow(date, i, name);
-                if (row) element.append(row);
+                if (!row) return;
+                // Second shift of the same day: date only once, hairline indented
+                row.classList.toggle(this.config.continuedClass, !first);
+                element.append(row);
+                first = false;
             });
         }
 
@@ -179,7 +189,6 @@ export default class Schedule {
         const { filter, me } = this.store;
         const data = this.store.shiftAt(date, index);
         const mine = Boolean(me && data?.personId === me.id);
-        const freed = !data?.personId && Boolean(data?.freed);
 
         if (filter === 'mine' && !mine) return null;
         if (filter === 'open' && data?.personId) return null;
@@ -190,8 +199,8 @@ export default class Schedule {
 
         fill(element, 'date', dayLabel(date));
         fill(element, 'name', name);
-        fill(element, 'time', freed ? null : (config.shiftTimes[index] ?? null));
-        fill(element, 'note', freed ? 'wieder frei' : null);
+        markShiftIcon(element, index);
+        fill(element, 'time', config.shiftTimes[index] ?? null);
 
         const action = slot(element, 'action');
         if (action && mine) {
@@ -209,7 +218,7 @@ export default class Schedule {
         const element = firstElement(cloneTemplate('tpl-day'));
         const head = element.querySelector<HTMLButtonElement>(this.ui.day);
         const closed = this.store.closedReason(date);
-        const holiday = closed ? null : offReason(date);
+        const holiday = closed ? null : offReason(date, this.store.ferien);
 
         fill(element, 'date', dayLabel(date));
         if (head) {
@@ -247,7 +256,7 @@ export default class Schedule {
 
         fill(element, 'name', name);
         fill(element, 'time', config.shiftTimes[index] ?? null);
-        fill(element, 'note', !person && data?.freed ? 'wieder frei' : null);
+        markShiftIcon(element, index);
         fill(element, 'action', person ? createTag(person, false, true) : 'Eintragen');
 
         return element;

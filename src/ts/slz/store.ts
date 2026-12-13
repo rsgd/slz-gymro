@@ -2,7 +2,7 @@ import Api, { ApiError } from '@ts/slz/api';
 import { config } from '@ts/slz/config';
 import { storage } from '@ts/humans/storage';
 import { cError, publish } from '@ts/humans/helper';
-import type { Filter, Person, ScheduleData, Shift } from '@ts/slz/types';
+import type { Ferien, Filter, Person, ScheduleData, Shift } from '@ts/slz/types';
 
 /**
  * Store - Single source of truth for the schedule state
@@ -49,6 +49,14 @@ export default class Store {
 
     public get filter(): Filter {
         return this.activeFilter;
+    }
+
+    /** School holidays from the API plus extra days off from the config */
+    public get ferien(): Ferien[] {
+        return [
+            ...(this.data.ferien ?? []),
+            ...config.ferien.map(([from, to]) => ({ from, to, name: 'Ferien' })),
+        ];
     }
 
     public person(id: string | null | undefined): Person | undefined {

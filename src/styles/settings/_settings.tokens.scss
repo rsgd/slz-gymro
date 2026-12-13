@@ -8,7 +8,8 @@ $colors-light: (
     'bg-page': #fff,
     'bg-element': rgb(244 244 243 / 80%),
     'bg-element-hover': rgb(235 235 234 / 80%),
-    'bg-element-blur': rgb(244 244 243 / 72%),
+    'bg-element-blur': rgb(238 238 236 / 55%),
+    'bg-nav': rgb(255 255 255 / 82%),
     'bg-sheet': #fff,
     'bg-scrim': rgb(20 20 20 / 8%),
     'text-primary': #141414,
@@ -22,7 +23,8 @@ $colors-dark: (
     'bg-page': #0e0e0e,
     'bg-element': rgb(35 35 34 / 85%),
     'bg-element-hover': rgb(46 46 45 / 85%),
-    'bg-element-blur': rgb(35 35 34 / 85%),
+    'bg-element-blur': rgb(44 44 43 / 60%),
+    'bg-nav': rgb(14 14 14 / 82%),
     'bg-sheet': #1c1c1b,
     'bg-scrim': rgb(0 0 0 / 50%),
     'text-primary': #f2f2ef,
@@ -52,6 +54,12 @@ $tag-colors: (
     15: #a6f5c4,
     16: #4c8dff,
 );
+
+// Minimum width of "Früh" / "Spät", so the times line up (Figma: 36)
+$shift-name-width: 2.25rem;
+
+// Shift icon: 0deg = Früh left / Spät right, 90deg = Früh top / Spät bottom
+$shift-icon-rotation: 0deg;
 
 // Radii
 $radius: (

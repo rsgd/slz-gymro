@@ -68,8 +68,26 @@
     min-block-size: var(--size-element);
 }
 
+// Shift sheets: same syntax as a compact row (date, shift, time)
 .sheet__title {
     @include text-style("strong");
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+}
+
+.sheet__date {
+    flex: 0 0 3.25rem;
+    margin-inline-end: calc(var(--space-150) - var(--space-100));
+}
+
+.sheet__name {
+    min-inline-size: $shift-name-width;
+}
+
+.sheet__secondary {
+    @include text-style("body");
+    color: var(--text-secondary);
 }
 
 .sheet__label {

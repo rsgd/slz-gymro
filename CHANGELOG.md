@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.7.0 – 2026-12-13
+
+- Hinweis „wieder frei“ entfällt
+- Monatskopf zeigt „X Schichten offen“
+- „Früh“/„Spät“ im selben hellen Ton wie die Uhrzeit
+- Filter unten: der aktive Eintrag heißt „Alle Schichten“, „Meine Schichten“ oder „Offene Schichten“
+- Sticky Monat und Filter unten: transparenter, etwas dunkler, weniger Blur – der Inhalt dahinter bleibt erkennbar; der Filter bleibt weiß mit grauem aktiven Eintrag, nur durchscheinend
+- Schicht-Karten: Titel wie die kompakte Zeile (Datum, Schicht, Uhrzeit); Button „Schicht selbst übernehmen“ in der eigenen Farbe
+- Eingabefelder in den Karten werden nicht mehr automatisch fokussiert (keine Tastatur beim Öffnen)
+- Tabellenziffern, damit Uhrzeiten und Daten sauber untereinander stehen
+- Kompakte Liste: hat ein Datum zwei Schichten, steht es nur einmal da, die Trennlinie beginnt erst beim Schichtnamen
+- „Früh“ und „Spät“ haben eine Mindestbreite (36px), damit die Uhrzeiten bündig untereinander stehen
+- Neues Schicht-Icon (Figma: icon/Tageszeit): Kreis mit gefüllter linker (Früh) bzw. rechter (Spät) Hälfte, überall vor „Früh“/„Spät“ – auch in der kompakten Liste und im Karten-Titel
+- Begrüßung oben wechselt zufällig pro Besuch (Moin, Servus, Hola, Bonjour, Salam …)
+- Kleine Konfetti-Animation, wenn eine Schicht übernommen wird (aus bei „Bewegung reduzieren“)
+- Schulferien kommen automatisch aus der OpenHolidays API (Region in `FERIEN_REGION`), Cloudflare speichert sie einen Tag zwischen; ausgegraute Ferien zeigen ihren Namen
+- Termine sechs Monate im Voraus statt 20 Wochen; die API liefert nur kommende Termine, ältere bleiben in der Datenbank
+- README für andere SLZ-Gruppen umgeschrieben (Einrichtung der eigenen Kopie)
+
 ## 0.6.1 – 2026-12-13
 
 - Schicht-Icon überarbeitet (kleiner, grau, 4px Abstand zum Namen)
