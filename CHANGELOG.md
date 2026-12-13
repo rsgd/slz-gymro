@@ -7,6 +7,7 @@
 - Wer die eigene Schicht freigibt oder abgibt, wird erinnert, den Termin auch im Kalender zu löschen
 - iOS: Karten bleiben bei offener Tastatur unten angedockt (folgen dem sichtbaren Bereich)
 - Uhrzeiten brechen nicht mehr um (z. B. im Karten-Titel)
+- Sticky Monat wieder deckender (82 %, wie der Filter unten), Blur bleibt
 
 ## 0.7.0 – 2026-12-13
 
