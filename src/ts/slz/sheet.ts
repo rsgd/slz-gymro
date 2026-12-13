@@ -4,6 +4,7 @@ import { config } from '@ts/slz/config';
 import { dayLabel } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
 import { markShiftIcon } from '@ts/slz/shift-icon';
+import { addToCalendar } from '@ts/slz/calendar-entry';
 import {
     cInfo,
     cloneTemplate,
@@ -261,6 +262,8 @@ export default class Sheet {
             const fragment = cloneTemplate('tpl-sheet-shift-taken');
             fill(fragment, 'title', this.shiftTitle());
             fill(fragment, 'badge', this.badge(person));
+            // Only your own shifts go into your calendar
+            if (person.id !== this.store.me?.id) fill(fragment, 'calendar', null);
             return fragment;
         }
 
@@ -362,9 +365,15 @@ export default class Sheet {
             case 'close':
                 this.close();
                 break;
+            case 'calendar':
+                this.close();
+                if (date !== undefined && index !== undefined) addToCalendar(date, index);
+                break;
             case 'assign': {
                 this.close();
+                const wasMine = this.isMine(date, index);
                 const ok = await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                if (ok && wasMine && personId !== this.store.me?.id) this.remindCalendar();
                 const person = this.store.person(personId);
                 if (ok && person && date !== undefined && index !== undefined) {
                     publish('shift.assigned', { date, slot: index, color: person.color });
@@ -374,10 +383,15 @@ export default class Sheet {
             case 'change':
                 this.open('change');
                 break;
-            case 'free':
+            case 'free': {
                 this.close();
-                await this.store.run('PUT', `shifts/${date}/${index}`, { personId: null });
+                const wasMine = this.isMine(date, index);
+                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, {
+                    personId: null,
+                });
+                if (ok && wasMine) this.remindCalendar();
                 break;
+            }
             case 'reopen':
                 this.close();
                 await this.store.run('DELETE', `closures/${date}`);
@@ -399,6 +413,19 @@ export default class Sheet {
                 this.pickColor(button);
                 break;
         }
+    }
+
+    protected isMine(date?: string, index?: number): boolean {
+        const me = this.store.me;
+        if (!me || date === undefined || index === undefined) return false;
+        return this.store.shiftAt(date, index)?.personId === me.id;
+    }
+
+    /** A calendar entry is a copy, so remind people to delete it */
+    protected remindCalendar(): void {
+        publish('toast.show', {
+            message: 'Steht die Schicht in deinem Kalender? Dort bitte auch löschen.',
+        });
     }
 
     protected pickColor(button: HTMLButtonElement): void {

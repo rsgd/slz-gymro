@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 – unveröffentlicht
+
+- „Zum Kalender hinzufügen“ in der Karte der eigenen Schicht: auf iPhone/Mac öffnet sich der Kalender-Dialog, auf Android Google Kalender mit vorausgefülltem Termin, sonst wird eine .ics-Datei geladen
+- Neuer API-Pfad `GET /api/ics/:datum/:slot` (ohne Zugangscode, enthält keine Daten aus der Datenbank)
+- Wer die eigene Schicht freigibt oder abgibt, wird erinnert, den Termin auch im Kalender zu löschen
+
 ## 0.7.0 – 2026-12-13
 
 - Hinweis „wieder frei“ entfällt

@@ -6,7 +6,8 @@
  * - ACCESS_CODE     Access code for everyone (secret)
  * - ADMIN_PASSWORD  Password for removing people (secret)
  *
- * Every request needs the header `X-Access-Code`.
+ * Every request needs the header `X-Access-Code`, except the calendar file
+ * (GET /api/ics/:date/:slot), which contains no data from the database.
  */
 
 interface Env {
@@ -21,6 +22,11 @@ const GROUP = 'freitag';
 const SLOTS = 2;
 const FERIEN_REGION = 'DE-NW'; // OpenHolidays subdivision code, e.g. DE-BY, DE-HE
 const MONTHS_AHEAD = 6; // keep in sync with config.monthsAhead in the frontend
+
+// Calendar entries, keep in sync with config.group / shifts / shiftTimes in the frontend
+const GROUP_NAME = 'SLZ Freitagsgruppe';
+const SHIFT_NAMES = ['Früh', 'Spät'];
+const SHIFT_TIMES = ['09:30–11:30', '11:30–13:30'];
 const COLORS = 16;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -267,7 +273,73 @@ async function deletePerson(db: D1Database, request: Request, env: Env, id: stri
     return state(db);
 }
 
+/**
+ * One shift as a calendar file (.ics) for "Zum Kalender hinzufügen"
+ * Times are local German time (Europe/Berlin, incl. VTIMEZONE for Outlook).
+ */
+function ics(date: string, slot: number): Response {
+    const [start, end] = SHIFT_TIMES[slot].split('–').map((t) => t.replace(':', '') + '00');
+    const day = date.replaceAll('-', '');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const name = SHIFT_NAMES[slot];
+
+    const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//SLZ Schichtplan//DE',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VTIMEZONE',
+        'TZID:Europe/Berlin',
+        'BEGIN:DAYLIGHT',
+        'TZOFFSETFROM:+0100',
+        'TZOFFSETTO:+0200',
+        'TZNAME:CEST',
+        'DTSTART:19700329T020000',
+        'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU',
+        'END:DAYLIGHT',
+        'BEGIN:STANDARD',
+        'TZOFFSETFROM:+0200',
+        'TZOFFSETTO:+0100',
+        'TZNAME:CET',
+        'DTSTART:19701025T030000',
+        'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU',
+        'END:STANDARD',
+        'END:VTIMEZONE',
+        'BEGIN:VEVENT',
+        `UID:${GROUP}-${date}-${slot}@slz-schichtplan`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;TZID=Europe/Berlin:${day}T${start}`,
+        `DTEND;TZID=Europe/Berlin:${day}T${end}`,
+        `SUMMARY:${GROUP_NAME} · ${name}`,
+        `DESCRIPTION:${name}schicht ${SHIFT_TIMES[slot]}`,
+        'END:VEVENT',
+        'END:VCALENDAR',
+    ];
+
+    return new Response(lines.join('\r\n') + '\r\n', {
+        headers: {
+            'content-type': 'text/calendar; charset=utf-8',
+            'content-disposition': `inline; filename="slz-${date}-${name.toLowerCase().replace('ä', 'ae').replace('ü', 'ue')}.ics"`,
+            'cache-control': 'no-store',
+        },
+    });
+}
+
 export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, params }) => {
+    const path = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
+    const [resource, a = '', b = ''] = path;
+    const method = request.method;
+
+    // GET /api/ics/:date/:slot - public, no data from the database
+    if (resource === 'ics' && method === 'GET') {
+        const slot = Number(b.replace(/\.ics$/, ''));
+        if (!DATE.test(a) || !Number.isInteger(slot) || slot < 0 || slot >= SLOTS) {
+            return fail(400, 'Ungültige Schicht.');
+        }
+        return ics(a, slot);
+    }
+
     if (!env.DB) return fail(500, 'Datenbank ist nicht verbunden.');
     if (!env.ACCESS_CODE) return fail(500, 'Zugangscode ist nicht eingerichtet.');
 
@@ -275,9 +347,6 @@ export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, para
     if (!(await same(code, env.ACCESS_CODE))) return fail(401, 'Falscher Zugangscode.');
 
     const db = env.DB;
-    const path = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
-    const [resource, a = '', b = ''] = path;
-    const method = request.method;
 
     try {
         // GET /api/state
