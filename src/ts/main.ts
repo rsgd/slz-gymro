@@ -1,6 +1,6 @@
 import '@styles/main.scss';
 
-import { onReady } from '@ts/humans/helper';
+import { cWarn, onReady } from '@ts/humans/helper';
 import Store from '@ts/slz/store';
 import Schedule from '@ts/slz/schedule';
 import Sheet from '@ts/slz/sheet';
@@ -24,3 +24,10 @@ onReady(() => {
             }
         });
 });
+
+// Installable app (PWA): offline shell, never caches the API
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((error) => cWarn('SW', error));
+    });
+}

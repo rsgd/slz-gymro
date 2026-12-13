@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0 – 2026-12-13
+
+- Installierbar als App (PWA): Manifest, App-Icon „SLZ“ auf Türkis, Service Worker für den Start ohne Netz (die API wird nie zwischengespeichert)
+- Eigenes Schicht-Icon (Viertelkreis) statt Pfeil
+- Tage stehen 4px auseinander, wie Monat und erster Tag
+- „Personen verwalten“ ist ein normaler Button
+- Zweites Farbset (Luzern): 16 Farben, jede Farbe gehört nur einer Person (Server prüft das)
+
 ## 0.5.0 – 2026-12-13
 
 - Kompakte Liste für die Filter „Meine“ und „Offen“: eine Karte pro Monat, eine Zeile pro Schicht mit Datum, Schicht und Uhrzeit

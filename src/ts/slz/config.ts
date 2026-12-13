@@ -7,7 +7,7 @@ export const config = {
     shiftTimes: ['09:30–11:30', '11:30–13:30'],
     weekday: 5, // Friday
     weeksAhead: 20, // Number of weeks shown from today
-    tagColors: 8,
+    tagColors: 16, // Antwerp + Luzern, each color is used by one person only
 
     // School holidays NRW as [from, to] ranges (inclusive, ISO dates)
     // Public holidays are calculated in calendar.ts

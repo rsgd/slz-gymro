@@ -19,7 +19,7 @@ type Body = Record<string, unknown>;
 
 const GROUP = 'freitag';
 const SLOTS = 2;
-const COLORS = 8;
+const COLORS = 16;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const json = (data: unknown, status = 200): Response =>
@@ -124,14 +124,31 @@ async function putClosure(db: D1Database, request: Request, date: string) {
     return state(db);
 }
 
+/** Colors in use by other people of the group; each color belongs to one person */
+async function usedColors(db: D1Database, exceptId = ''): Promise<Set<number>> {
+    const { results } = await db
+        .prepare('SELECT color FROM people WHERE grp = ? AND id != ?')
+        .bind(GROUP, exceptId)
+        .all<{ color: number }>();
+    return new Set(results.map((r) => r.color));
+}
+
 async function postPerson(db: D1Database, request: Request) {
     const { name, color } = await readBody(request);
     const clean = cleanName(name);
     if (!clean) return fail(400, 'Name fehlt.');
 
+    const used = await usedColors(db);
+    const wanted = cleanColor(color);
+    if (wanted && used.has(wanted)) return fail(409, 'Diese Farbe ist schon vergeben.');
+
+    const free = Array.from({ length: COLORS }, (_, i) => i + 1).find((c) => !used.has(c));
+    const pick = wanted ?? free;
+    if (!pick) return fail(409, 'Alle Farben sind vergeben.');
+
     await db
         .prepare('INSERT INTO people (id, grp, name, color) VALUES (?, ?, ?, ?)')
-        .bind(crypto.randomUUID(), GROUP, clean, cleanColor(color) ?? 1)
+        .bind(crypto.randomUUID(), GROUP, clean, pick)
         .run();
 
     const response = await state(db);
@@ -140,6 +157,11 @@ async function postPerson(db: D1Database, request: Request) {
 
 async function patchPerson(db: D1Database, request: Request, id: string) {
     const { name, color } = await readBody(request);
+    const wanted = cleanColor(color);
+    if (wanted && (await usedColors(db, id)).has(wanted)) {
+        return fail(409, 'Diese Farbe ist schon vergeben.');
+    }
+
     const result = await db
         .prepare(
             `UPDATE people SET name = COALESCE(?1, name), color = COALESCE(?2, color)
