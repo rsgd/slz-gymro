@@ -1,4 +1,5 @@
 import { config } from '@ts/slz/config';
+import type { Ferien } from '@ts/slz/types';
 
 /**
  * Calendar helpers: Friday dates, labels and NRW public holidays
@@ -19,18 +20,23 @@ export function dayLabel(iso: string): string {
 }
 
 /**
- * Dates of the configured weekday for the next weeks, starting today
+ * Dates of the configured weekday from today until `monthsAhead` months later.
+ * Past dates are not shown, but stay in the database.
  */
 export function upcomingDates(): string[] {
-    const start = new Date();
-    start.setHours(12, 0, 0, 0);
-    while (start.getDay() !== config.weekday) start.setDate(start.getDate() + 1);
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    const end = new Date(date);
+    end.setMonth(end.getMonth() + config.monthsAhead);
 
-    return Array.from({ length: config.weeksAhead }, (_, i) => {
-        const date = new Date(start);
-        date.setDate(start.getDate() + i * 7);
-        return toIso(date);
-    });
+    while (date.getDay() !== config.weekday) date.setDate(date.getDate() + 1);
+
+    const dates: string[] = [];
+    while (date <= end) {
+        dates.push(toIso(date));
+        date.setDate(date.getDate() + 7);
+    }
+    return dates;
 }
 
 /**
@@ -90,15 +96,11 @@ function holidays(year: number): Record<string, string> {
 }
 
 /**
- * Returns the reason why a date is off (holiday or school holidays), or null
+ * Returns the reason why a date is off (public holiday or school holidays), or null
  */
-export function offReason(iso: string): string | null {
+export function offReason(iso: string, ferien: Ferien[] = []): string | null {
     const holiday = holidays(Number(iso.slice(0, 4)))[iso];
     if (holiday) return holiday;
 
-    for (const [from, to] of config.ferien) {
-        if (iso >= from && iso <= to) return 'Ferien';
-    }
-
-    return null;
+    return ferien.find((f) => iso >= f.from && iso <= f.to)?.name ?? null;
 }

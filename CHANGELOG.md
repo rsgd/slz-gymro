@@ -15,6 +15,9 @@
 - Neues Schicht-Icon (Figma: icon/Tageszeit): Kreis mit gefüllter linker (Früh) bzw. rechter (Spät) Hälfte, überall vor „Früh“/„Spät“ – auch in der kompakten Liste und im Karten-Titel
 - Begrüßung oben wechselt zufällig pro Besuch (Moin, Servus, Hola, Bonjour, Salam …)
 - Kleine Konfetti-Animation, wenn eine Schicht übernommen wird (aus bei „Bewegung reduzieren“)
+- Schulferien kommen automatisch aus der OpenHolidays API (Region in `FERIEN_REGION`), Cloudflare speichert sie einen Tag zwischen; ausgegraute Ferien zeigen ihren Namen
+- Termine sechs Monate im Voraus statt 20 Wochen; die API liefert nur kommende Termine, ältere bleiben in der Datenbank
+- README für andere SLZ-Gruppen umgeschrieben (Einrichtung der eigenen Kopie)
 
 ## 0.6.1 – 2026-12-13
 

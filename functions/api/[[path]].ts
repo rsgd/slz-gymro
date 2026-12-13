@@ -19,6 +19,8 @@ type Body = Record<string, unknown>;
 
 const GROUP = 'freitag';
 const SLOTS = 2;
+const FERIEN_REGION = 'DE-NW'; // OpenHolidays subdivision code, e.g. DE-BY, DE-HE
+const MONTHS_AHEAD = 6; // keep in sync with config.monthsAhead in the frontend
 const COLORS = 16;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -65,21 +67,93 @@ const cleanColor = (color: unknown): number | null =>
         ? color
         : null;
 
+interface Ferien {
+    from: string;
+    to: string;
+    name: string;
+}
+
+interface OpenHoliday {
+    startDate: string;
+    endDate: string;
+    name?: { language: string; text: string }[];
+}
+
+const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
+
+/**
+ * School holidays from the public OpenHolidays API (openholidaysapi.org)
+ *
+ * The range runs from the start of the current month to MONTHS_AHEAD + 1 months later,
+ * so the URL stays the same for a whole month and Cloudflare can cache it for a day.
+ * If the API is down, the app works on without school holidays.
+ */
+async function ferien(): Promise<Ferien[]> {
+    const from = new Date();
+    from.setUTCDate(1);
+    const to = new Date(from);
+    to.setUTCMonth(to.getUTCMonth() + MONTHS_AHEAD + 1);
+
+    const url = new URL('https://openholidaysapi.org/SchoolHolidays');
+    url.search = new URLSearchParams({
+        countryIsoCode: FERIEN_REGION.slice(0, 2),
+        subdivisionCode: FERIEN_REGION,
+        languageIsoCode: 'DE',
+        validFrom: isoDay(from),
+        validTo: isoDay(to),
+    }).toString();
+
+    try {
+        const response = await fetch(url, {
+            headers: { accept: 'application/json' },
+            signal: AbortSignal.timeout(3000),
+            cf: { cacheTtl: 86400, cacheEverything: true },
+        } as RequestInit);
+        if (!response.ok) return [];
+
+        const list = (await response.json()) as OpenHoliday[];
+        return list.map((item) => ({
+            from: item.startDate,
+            to: item.endDate,
+            name: item.name?.find((n) => n.language === 'DE')?.text ?? 'Ferien',
+        }));
+    } catch {
+        return [];
+    }
+}
+
+/**
+ * Everything the app shows: only upcoming dates, older entries stay in the database
+ */
 async function state(db: D1Database): Promise<Response> {
-    const [people, shifts, closures] = await db.batch([
-        db
-            .prepare('SELECT id, name, color FROM people WHERE grp = ? ORDER BY created_at, name')
-            .bind(GROUP),
-        db
-            .prepare('SELECT date, slot, person_id AS personId, freed FROM shifts WHERE grp = ?')
-            .bind(GROUP),
-        db.prepare('SELECT date, reason FROM closures WHERE grp = ?').bind(GROUP),
+    const [[people, shifts, closures], holidays] = await Promise.all([
+        db.batch([
+            db
+                .prepare(
+                    'SELECT id, name, color FROM people WHERE grp = ? ORDER BY created_at, name',
+                )
+                .bind(GROUP),
+            db
+                .prepare(
+                    `SELECT date, slot, person_id AS personId, freed FROM shifts
+                     WHERE grp = ? AND date >= date('now', '-1 day')`,
+                )
+                .bind(GROUP),
+            db
+                .prepare(
+                    `SELECT date, reason FROM closures
+                     WHERE grp = ? AND date >= date('now', '-1 day')`,
+                )
+                .bind(GROUP),
+        ]),
+        ferien(),
     ]);
 
     return json({
         people: people.results,
         shifts: shifts.results,
         closures: closures.results,
+        ferien: holidays,
     });
 }
 

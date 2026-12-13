@@ -87,7 +87,7 @@ export default class Schedule {
     }
 
     protected isOff(date: string): boolean {
-        return Boolean(this.store.closedReason(date) || offReason(date));
+        return Boolean(this.store.closedReason(date) || offReason(date, this.store.ferien));
     }
 
     protected isVisible(date: string): boolean {
@@ -136,7 +136,9 @@ export default class Schedule {
         const days = slot(fragment, 'days');
         if (days) {
             days.append(
-                ...(this.isCompact ? [this.renderList(visible)] : visible.map((d) => this.renderDay(d))),
+                ...(this.isCompact
+                    ? [this.renderList(visible)]
+                    : visible.map((d) => this.renderDay(d))),
             );
         }
 
@@ -216,7 +218,7 @@ export default class Schedule {
         const element = firstElement(cloneTemplate('tpl-day'));
         const head = element.querySelector<HTMLButtonElement>(this.ui.day);
         const closed = this.store.closedReason(date);
-        const holiday = closed ? null : offReason(date);
+        const holiday = closed ? null : offReason(date, this.store.ferien);
 
         fill(element, 'date', dayLabel(date));
         if (head) {
