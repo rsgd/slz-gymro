@@ -18,3 +18,11 @@
 .tag--button {
     cursor: pointer;
 }
+
+// Smaller, quieter tag for the schedule overview; chips in sheets keep the full size
+.tag--compact {
+    block-size: 1.75rem;
+    padding-inline: var(--space-100);
+    border-radius: var(--space-100);
+    font-size: 0.875rem;
+}

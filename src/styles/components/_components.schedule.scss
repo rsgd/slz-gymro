@@ -68,14 +68,14 @@
 
 /* Day */
 
+// One card per day: head and shifts, separated by inset hairlines
 .day {
-    display: grid;
-    gap: var(--space-50);
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
 }
 
 .day__shifts {
     display: grid;
-    gap: var(--space-50);
 }
 
 .day__head {
@@ -87,7 +87,6 @@
     block-size: var(--size-element);
     padding-inline: var(--space-225) var(--space-175);
     border-radius: var(--radius-element);
-    background-color: var(--bg-element);
 
     &.is-off {
         color: var(--text-secondary);
@@ -96,8 +95,9 @@
 
 /* Shift */
 
-// 1. Tags sit 4px inside the shift, "Eintragen" aligns with the tag label
+// 1. Hairline inset by 16px, tags and "Eintragen" end flush with it
 .shift {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -105,10 +105,13 @@
     block-size: var(--size-element);
     padding-inline: var(--space-225) var(--space-200); // [1]
     border-radius: var(--radius-element);
-    background-color: var(--bg-element);
 
-    &.is-taken {
-        padding-inline-end: var(--space-50); // [1]
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: var(--space-200); // [1]
+        border-block-start: 1px solid var(--line-hair);
     }
 }
 
@@ -122,6 +125,11 @@
     gap: var(--space-100);
 }
 
+.shift__arrow {
+    margin-inline-end: calc(var(--space-100) * -0.5);
+}
+
+.shift__time,
 .shift__note,
 .shift__action {
     color: var(--text-secondary);
