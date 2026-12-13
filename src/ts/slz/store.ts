@@ -7,7 +7,7 @@ import type { Filter, Person, ScheduleData, Shift } from '@ts/slz/types';
 /**
  * Store - Single source of truth for the schedule state
  *
- * Holds server data, the device person ("me"), the active filter and folded months.
+ * Holds server data, the device person ("me") and the active filter.
  *
  * Events:
  * - `store.updated` - after any state change
@@ -23,7 +23,6 @@ export default class Store {
     protected loaded = false;
     protected meId: string | null = storage.get(config.storageKeys.me);
     protected activeFilter: Filter = 'all';
-    protected folded = new Set<string>();
 
     protected constructor() {}
 
@@ -64,10 +63,6 @@ export default class Store {
         return this.data.closures.find((c) => c.date === date)?.reason;
     }
 
-    public isFolded(month: string): boolean {
-        return this.folded.has(month);
-    }
-
     /* Local state */
 
     public setMe(id: string | null): void {
@@ -78,15 +73,6 @@ export default class Store {
 
     public setFilter(filter: Filter): void {
         this.activeFilter = filter;
-        publish('store.updated');
-    }
-
-    public toggleMonth(month: string): void {
-        if (this.folded.has(month)) {
-            this.folded.delete(month);
-        } else {
-            this.folded.add(month);
-        }
         publish('store.updated');
     }
 

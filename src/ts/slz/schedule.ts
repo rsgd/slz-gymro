@@ -7,16 +7,18 @@ import { cloneTemplate, fill, firstElement, publish, slot, subscribe } from '@ts
 /**
  * Schedule - Renders the list of months, days and shifts
  *
+ * "Alle" shows one card per day. "Meine" and "Offen" show a compact list:
+ * one card per month, one row per shift with date and shift on one line.
+ *
  * DOM Hooks:
  * - `.js-schedule` - list container
- * - `.js-month` / `.js-day` / `.js-shift` - rendered triggers (event delegation)
+ * - `.js-day` / `.js-shift` - rendered triggers (event delegation)
  */
 export default class Schedule {
     static #instance: Schedule;
 
     protected ui = {
         container: '.js-schedule',
-        month: '.js-month',
         day: '.js-day',
         shift: '.js-shift',
     };
@@ -24,6 +26,7 @@ export default class Schedule {
     protected config = {
         offClass: 'is-off',
         takenClass: 'is-taken',
+        compactClass: 'schedule--compact',
     };
 
     protected store = Store.getInstance();
@@ -49,12 +52,6 @@ export default class Schedule {
     protected registerDOMEvents(): void {
         this.container?.addEventListener('click', (event) => {
             const target = event.target as HTMLElement;
-
-            const month = target.closest<HTMLElement>(this.ui.month);
-            if (month?.dataset.month) {
-                this.store.toggleMonth(month.dataset.month);
-                return;
-            }
 
             const day = target.closest<HTMLButtonElement>(this.ui.day);
             if (day?.dataset.date && !day.disabled) {
@@ -111,6 +108,7 @@ export default class Schedule {
         const dates = upcomingDates();
         const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
         const fragment = document.createDocumentFragment();
+        this.container.classList.toggle(this.config.compactClass, this.isCompact);
 
         for (const month of months) {
             const all = dates.filter((d) => d.startsWith(month));
@@ -122,33 +120,90 @@ export default class Schedule {
         this.container.replaceChildren(fragment);
     }
 
+    protected get isCompact(): boolean {
+        return this.store.filter !== 'all';
+    }
+
     protected renderMonth(month: string, all: string[], visible: string[]): DocumentFragment {
         const fragment = cloneTemplate('tpl-month');
-        const button = fragment.querySelector<HTMLElement>(this.ui.month);
-        const folded = this.store.isFolded(month);
         const [year, monthIndex] = month.split('-');
-        const open = all
-            .filter((d) => !this.isOff(d))
-            .reduce(
-                (sum, d) => sum + config.shifts.filter((_, i) => !this.personAt(d, i)).length,
-                0,
-            );
 
-        if (button) {
-            button.dataset.month = month;
-            button.setAttribute('aria-expanded', String(!folded));
-        }
         fill(fragment, 'label', `${MONTHS[Number(monthIndex) - 1]} ${year}`);
-        fill(fragment, 'info', open ? `${open} offen` : 'alles besetzt');
+        fill(fragment, 'info', this.monthInfo(all));
 
         const days = slot(fragment, 'days');
         if (days) {
-            days.hidden = folded;
-            if (!folded) days.append(...visible.map((d) => this.renderDay(d)));
+            days.append(
+                ...(this.isCompact ? [this.renderList(visible)] : visible.map((d) => this.renderDay(d))),
+            );
         }
 
         return fragment;
     }
+
+    protected monthInfo(dates: string[]): string {
+        const open = dates.filter((d) => !this.isOff(d));
+
+        if (this.store.filter === 'mine') {
+            const me = this.store.me?.id;
+            const mine = open.reduce(
+                (sum, d) => sum + config.shifts.filter((_, i) => this.personAt(d, i) === me).length,
+                0,
+            );
+            return mine === 1 ? '1 Schicht' : `${mine} Schichten`;
+        }
+
+        const free = open.reduce(
+            (sum, d) => sum + config.shifts.filter((_, i) => !this.personAt(d, i)).length,
+            0,
+        );
+        return free ? `${free} offen` : 'alles besetzt';
+    }
+
+    /* Compact list (Meine / Offen) */
+
+    protected renderList(dates: string[]): HTMLElement {
+        const element = firstElement(cloneTemplate('tpl-list'));
+
+        for (const date of dates) {
+            config.shifts.forEach((name, i) => {
+                const row = this.renderRow(date, i, name);
+                if (row) element.append(row);
+            });
+        }
+
+        return element;
+    }
+
+    protected renderRow(date: string, index: number, name: string): HTMLElement | null {
+        const { filter, me } = this.store;
+        const data = this.store.shiftAt(date, index);
+        const mine = Boolean(me && data?.personId === me.id);
+        const freed = !data?.personId && Boolean(data?.freed);
+
+        if (filter === 'mine' && !mine) return null;
+        if (filter === 'open' && data?.personId) return null;
+
+        const element = firstElement(cloneTemplate('tpl-row'));
+        element.dataset.date = date;
+        element.dataset.slot = String(index);
+
+        fill(element, 'date', dayLabel(date));
+        fill(element, 'name', name);
+        fill(element, 'time', freed ? null : (config.shiftTimes[index] ?? null));
+        fill(element, 'note', freed ? 'wieder frei' : null);
+
+        const action = slot(element, 'action');
+        if (action && mine) {
+            action.textContent = '···';
+            action.classList.add('dots');
+            action.setAttribute('aria-label', 'Schicht-Optionen');
+        }
+
+        return element;
+    }
+
+    /* Day cards (Alle) */
 
     protected renderDay(date: string): HTMLElement {
         const element = firstElement(cloneTemplate('tpl-day'));
@@ -175,20 +230,15 @@ export default class Schedule {
         }
 
         config.shifts.forEach((name, i) => {
-            const shift = this.renderShift(date, i, name);
-            if (shift) shifts.append(shift);
+            shifts.append(this.renderShift(date, i, name));
         });
 
         return element;
     }
 
-    protected renderShift(date: string, index: number, name: string): HTMLElement | null {
-        const { filter, me } = this.store;
+    protected renderShift(date: string, index: number, name: string): HTMLElement {
         const data = this.store.shiftAt(date, index);
         const person = this.store.person(data?.personId);
-
-        if (filter === 'mine' && (!person || person.id !== me?.id)) return null;
-        if (filter === 'open' && person) return null;
 
         const element = firstElement(cloneTemplate('tpl-shift'));
         element.dataset.date = date;

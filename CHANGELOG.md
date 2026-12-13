@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 – 2026-12-13
+
+- Kompakte Liste für die Filter „Meine“ und „Offen“: eine Karte pro Monat, eine Zeile pro Schicht mit Datum, Schicht und Uhrzeit
+- Überschrift heißt jetzt „SLZ Freitagsgruppe“
+- Monate sind nicht mehr einklappbar und nutzen dieselbe Überschrift-Formatierung wie der Kopf
+- Mehr Abstand zwischen Kopf und erstem Monat, Filterleiste näher am unteren Rand
+
 ## 0.4.0 – 2026-12-13
 
 - Jeder Tag ist eine Karte: Datum und Schichten, getrennt durch feine Linien
