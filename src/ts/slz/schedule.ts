@@ -3,7 +3,16 @@ import { config, MONTHS } from '@ts/slz/config';
 import { dayLabel, offReason, upcomingDates } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
 import { markShiftIcon } from '@ts/slz/shift-icon';
-import { cloneTemplate, fill, firstElement, publish, slot, subscribe } from '@ts/humans/helper';
+import type { ShiftFreeing } from '@ts/slz/types';
+import {
+    cloneTemplate,
+    fill,
+    firstElement,
+    prefersReducedMotion,
+    publish,
+    slot,
+    subscribe,
+} from '@ts/humans/helper';
 
 /**
  * Schedule - Renders the list of months, days and shifts
@@ -18,6 +27,8 @@ import { cloneTemplate, fill, firstElement, publish, slot, subscribe } from '@ts
 export default class Schedule {
     static #instance: Schedule;
 
+    protected freeing: (ShiftFreeing & { at: number }) | null = null;
+
     protected ui = {
         container: '.js-schedule',
         day: '.js-day',
@@ -25,7 +36,7 @@ export default class Schedule {
     };
 
     protected config = {
-        offClass: 'is-off',
+        offClass: 'day--off',
         takenClass: 'is-taken',
         compactClass: 'schedule--compact',
         continuedClass: 'list-row--continued',
@@ -78,6 +89,11 @@ export default class Schedule {
 
     protected registerPubSubEvents(): void {
         subscribe('store.updated', () => this.render());
+
+        // Remember the shift being freed, so the next render can let the tag dissolve
+        subscribe<ShiftFreeing>('shift.freeing', (_, detail) => {
+            this.freeing = { ...detail, at: Date.now() };
+        });
     }
 
     /* Rendering */
@@ -223,20 +239,20 @@ export default class Schedule {
         fill(element, 'date', dayLabel(date));
         if (head) {
             head.dataset.date = date;
-            head.classList.toggle(this.config.offClass, Boolean(closed || holiday));
             head.disabled = Boolean(holiday);
         }
-        if (holiday) fill(element, 'dots', null);
+
+        // Days without opening take one line, like the compact list: date and reason
+        if (closed || holiday) {
+            element.classList.add(this.config.offClass);
+            fill(element, 'reason', closed ? `Geschlossen · ${closed}` : (holiday ?? ''));
+            fill(element, 'shifts', null);
+            if (holiday) fill(element, 'dots', null);
+            return element;
+        }
 
         const shifts = slot(element, 'shifts');
         if (!shifts) return element;
-
-        if (closed || holiday) {
-            const off = cloneTemplate('tpl-shift-off');
-            fill(off, 'text', closed ? `Geschlossen · ${closed}` : (holiday ?? ''));
-            shifts.append(off);
-            return element;
-        }
 
         config.shifts.forEach((name, i) => {
             shifts.append(this.renderShift(date, i, name));
@@ -257,8 +273,38 @@ export default class Schedule {
         fill(element, 'name', name);
         fill(element, 'time', config.shiftTimes[index] ?? null);
         markShiftIcon(element, index);
-        fill(element, 'action', person ? createTag(person, false, true) : 'Eintragen');
+        fill(
+            element,
+            'action',
+            person ? createTag(person, false, true) : this.freeAction(date, index),
+        );
 
         return element;
+    }
+
+    /**
+     * "Eintragen" for a free shift. Right after freeing it, the old tag dissolves
+     * on top while "Eintragen" fades in at the same spot (the quiet mirror of the confetti).
+     */
+    protected freeAction(date: string, index: number): string | Node {
+        const freeing = this.freeing;
+        if (!freeing || freeing.date !== date || freeing.slot !== index) return 'Eintragen';
+
+        this.freeing = null;
+        const person = this.store.person(freeing.personId);
+        if (!person || Date.now() - freeing.at > 3000 || prefersReducedMotion()) return 'Eintragen';
+
+        const label = document.createElement('span');
+        label.className = 'shift__appear';
+        label.textContent = 'Eintragen';
+
+        const ghost = createTag(person, false, true);
+        ghost.classList.add('shift__ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.addEventListener('animationend', () => ghost.remove(), { once: true });
+
+        const fragment = document.createDocumentFragment();
+        fragment.append(label, ghost);
+        return fragment;
     }
 }

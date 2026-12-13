@@ -25,3 +25,11 @@
         opacity: 0;
     }
 }
+
+// Tag dissolving when a shift is freed (keeps the vertical centering)
+@keyframes tag-out {
+    to {
+        opacity: 0;
+        transform: translateY(-50%) scale(0.85);
+    }
+}

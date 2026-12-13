@@ -142,6 +142,8 @@ export default class Store {
     }
 
     protected apply(data: ScheduleData): void {
+        // People always in alphabetical order (German rules: Ä next to A, case ignored)
+        data.people.sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
         this.data = data;
         this.loaded = true;
         if (this.meId && !this.person(this.meId)) {

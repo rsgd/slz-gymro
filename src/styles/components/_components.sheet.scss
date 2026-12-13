@@ -10,13 +10,15 @@
  * States:
  * 1) [open] slides in from the bottom
  * 2) .is-closing slides out, JS closes the dialog on animationend
+ * 3) Sits on top of the iOS keyboard: sheet.ts sets --sheet-keyboard and
+ *    --sheet-viewport from the visual viewport while the keyboard is open
  */
 .sheet {
     position: fixed;
-    inset-block: auto 0;
+    inset-block: auto var(--sheet-keyboard, 0); // [3]
     inline-size: 100%;
     max-inline-size: $max-width;
-    max-block-size: 92dvh;
+    max-block-size: calc(var(--sheet-viewport, 100dvh) * 0.92); // [3]
     margin-inline: auto;
     padding: 0;
     overflow: auto;
@@ -65,6 +67,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-100);
     min-block-size: var(--size-element);
 }
 
@@ -86,6 +89,7 @@
 }
 
 .sheet__secondary {
+    white-space: nowrap;
     @include text-style("body");
     color: var(--text-secondary);
 }

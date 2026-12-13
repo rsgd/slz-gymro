@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 – 2026-12-13
+
+- „Zum Kalender hinzufügen“ in der Karte der eigenen Schicht: auf iPhone/Mac öffnet sich der Kalender-Dialog, auf Android Google Kalender mit vorausgefülltem Termin, sonst wird eine .ics-Datei geladen
+- Neuer API-Pfad `GET /api/ics/:datum/:slot` (ohne Zugangscode, enthält keine Daten aus der Datenbank)
+- Wer die eigene Schicht freigibt oder abgibt, wird erinnert, den Termin auch im Kalender zu löschen
+- iOS: Karten bleiben bei offener Tastatur unten angedockt (folgen dem sichtbaren Bereich)
+- Uhrzeiten brechen nicht mehr um (z. B. im Karten-Titel)
+- Freigegebene Schicht: das Namens-Tag löst sich auf, „Eintragen“ blendet an derselben Stelle ein (aus bei „Bewegung reduzieren“)
+- Tage ohne Öffnung (Feiertage, Ferien, geschlossen) sind einzeilig wie die kompakte Liste und stehen im neuen dritten Grauwert (`text-tertiary`)
+- Personen stehen überall alphabetisch (Auswahl, Personenliste)
+- Sticky Monat wieder deckender (82 %, wie der Filter unten), Blur bleibt
+
 ## 0.7.0 – 2026-12-13
 
 - Hinweis „wieder frei“ entfällt

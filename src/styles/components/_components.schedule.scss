@@ -80,9 +80,33 @@
     block-size: var(--size-element);
     padding-inline: var(--space-225) var(--space-175);
     border-radius: var(--radius-element);
+    text-align: start;
+}
 
-    &.is-off {
-        color: var(--text-secondary);
+// Days without opening (holidays, school holidays, closed): one line like the compact list,
+// date column 3.25rem, reason where "Früh"/"Spät" start. Third grey, looks inactive.
+.day--off {
+    color: var(--text-tertiary);
+
+    .day__head {
+        gap: var(--space-150);
+    }
+
+    .day__date {
+        flex: 0 0 3.25rem;
+    }
+
+    .day__reason {
+        @include text-style("body");
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dots {
+        color: var(--text-tertiary);
     }
 }
 
@@ -108,10 +132,6 @@
     }
 }
 
-.shift--off {
-    color: var(--text-secondary);
-}
-
 // Shift name and time in the lighter tone, the date stays primary
 .shift__label {
     display: flex;
@@ -121,7 +141,27 @@
 }
 
 .shift__action {
+    position: relative;
     color: var(--text-secondary);
+}
+
+// Freed shift: the old tag dissolves on top of "Eintragen", see freeAction() in schedule.ts
+.shift__ghost {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+@include animate() {
+    .shift__ghost {
+        animation: tag-out 0.3s ease forwards;
+    }
+
+    .shift__appear {
+        animation: fade-in 0.3s ease 0.12s both;
+    }
 }
 
 // "Früh" and "Spät" share a minimum width, so the times below each other line up
@@ -182,6 +222,11 @@
     align-items: center;
     gap: var(--space-100);
     min-inline-size: 0;
+}
+
+.shift__time,
+.list-row__secondary {
+    white-space: nowrap;
 }
 
 .list-row__secondary,
