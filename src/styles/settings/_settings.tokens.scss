@@ -56,6 +56,9 @@ $tag-colors: (
 // Minimum width of "Früh" / "Spät", so the times line up (Figma: 36)
 $shift-name-width: 2.25rem;
 
+// Shift icon: 0deg = Früh left / Spät right, 90deg = Früh top / Spät bottom
+$shift-icon-rotation: 0deg;
+
 // Radii
 $radius: (
     'element': 0.75rem, // 12px

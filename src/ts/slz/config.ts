@@ -13,6 +13,30 @@ export const config = {
     // Public holidays are calculated in calendar.ts
     ferien: [] as [string, string][],
 
+    // Greeting in the header, one picked at random per visit: short, well known, works with a name
+    greetings: [
+        'Hallo',
+        'Hi',
+        'Hey',
+        'Moin',
+        'Servus',
+        'Grüezi',
+        'Salut',
+        'Ciao',
+        'Hola',
+        'Olá',
+        'Bonjour',
+        'Hej',
+        'Hoi',
+        'Ahoj',
+        'Merhaba',
+        'Salam',
+        'Shalom',
+        'Jambo',
+        'Aloha',
+        'Namaste',
+    ],
+
     storageKeys: {
         code: 'slz-code',
         me: 'slz-me',

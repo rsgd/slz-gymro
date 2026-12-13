@@ -1,8 +1,9 @@
 import Store from '@ts/slz/store';
+import { config } from '@ts/slz/config';
 import { publish, subscribe } from '@ts/humans/helper';
 
 /**
- * Who - Greeting in the header ("Hallo Eva ···")
+ * Who - Greeting in the header ("Moin Eva ···"), a random greeting per visit
  * Opens the "Wer bist du?" sheet.
  *
  * DOM Hooks:
@@ -19,6 +20,7 @@ export default class Who {
 
     protected store = Store.getInstance();
     protected label: HTMLElement | null = null;
+    protected greeting = config.greetings[Math.floor(Math.random() * config.greetings.length)];
 
     protected constructor() {
         this.init();
@@ -45,6 +47,6 @@ export default class Who {
     protected render(): void {
         if (!this.label) return;
         const me = this.store.me;
-        this.label.textContent = me ? `Hallo ${me.name}` : 'Wer bist du?';
+        this.label.textContent = me ? `${this.greeting} ${me.name}` : 'Wer bist du?';
     }
 }

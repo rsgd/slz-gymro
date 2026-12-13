@@ -37,3 +37,10 @@ export interface SheetRequest {
     name: SheetName;
     context?: SheetContext;
 }
+
+/** Payload of `shift.assigned` */
+export interface ShiftAssigned {
+    date: string;
+    slot: number;
+    color: number;
+}

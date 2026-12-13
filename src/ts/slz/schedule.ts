@@ -2,6 +2,7 @@ import Store from '@ts/slz/store';
 import { config, MONTHS } from '@ts/slz/config';
 import { dayLabel, offReason, upcomingDates } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
+import { markShiftIcon } from '@ts/slz/shift-icon';
 import { cloneTemplate, fill, firstElement, publish, slot, subscribe } from '@ts/humans/helper';
 
 /**
@@ -196,6 +197,7 @@ export default class Schedule {
 
         fill(element, 'date', dayLabel(date));
         fill(element, 'name', name);
+        markShiftIcon(element, index);
         fill(element, 'time', config.shiftTimes[index] ?? null);
 
         const action = slot(element, 'action');
@@ -252,6 +254,7 @@ export default class Schedule {
 
         fill(element, 'name', name);
         fill(element, 'time', config.shiftTimes[index] ?? null);
+        markShiftIcon(element, index);
         fill(element, 'action', person ? createTag(person, false, true) : 'Eintragen');
 
         return element;

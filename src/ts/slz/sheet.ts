@@ -3,6 +3,7 @@ import { ApiError } from '@ts/slz/api';
 import { config } from '@ts/slz/config';
 import { dayLabel } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
+import { markShiftIcon } from '@ts/slz/shift-icon';
 import {
     cInfo,
     cloneTemplate,
@@ -195,6 +196,7 @@ export default class Sheet {
         fill(fragment, 'date', dayLabel(date));
         fill(fragment, 'name', config.shifts[index] ?? '');
         fill(fragment, 'time', config.shiftTimes[index] ?? null);
+        markShiftIcon(fragment, index);
         return fragment;
     }
 
@@ -360,10 +362,15 @@ export default class Sheet {
             case 'close':
                 this.close();
                 break;
-            case 'assign':
+            case 'assign': {
                 this.close();
-                await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                const person = this.store.person(personId);
+                if (ok && person && date !== undefined && index !== undefined) {
+                    publish('shift.assigned', { date, slot: index, color: person.color });
+                }
                 break;
+            }
             case 'change':
                 this.open('change');
                 break;

@@ -74,9 +74,7 @@
         <template id="tpl-shift">
             <button class="shift js-shift" type="button">
                 <span class="shift__label">
-                    <svg class="shift__icon" viewBox="0 0 10 21" aria-hidden="true">
-                        <path d="M8.7 13.5C4.28 13.5.7 9.92.7 5.5" />
-                    </svg>
+                    <svg class="shift-icon" viewBox="0 0 12 12" aria-hidden="true"><path class="shift-icon__fill" d="M6 0a6 6 0 0 0 0 12z" /><circle cx="6" cy="6" r="5.5" /></svg>
                     <span class="shift__name" data-slot="name"></span>
                     <span class="shift__time" data-slot="time"></span>
                 </span>
@@ -92,6 +90,7 @@
             <button class="list-row js-shift" type="button">
                 <span class="list-row__date" data-slot="date"></span>
                 <span class="list-row__label">
+                    <svg class="shift-icon" viewBox="0 0 12 12" aria-hidden="true"><path class="shift-icon__fill" d="M6 0a6 6 0 0 0 0 12z" /><circle cx="6" cy="6" r="5.5" /></svg>
                     <span class="list-row__secondary list-row__name" data-slot="name"></span>
                     <span class="list-row__secondary" data-slot="time"></span>
                 </span>
@@ -146,6 +145,7 @@
 
         <template id="tpl-shift-title">
             <span class="sheet__date" data-slot="date"></span>
+            <svg class="shift-icon" viewBox="0 0 12 12" aria-hidden="true"><path class="shift-icon__fill" d="M6 0a6 6 0 0 0 0 12z" /><circle cx="6" cy="6" r="5.5" /></svg>
             <span class="sheet__secondary sheet__name" data-slot="name"></span>
             <span class="sheet__secondary" data-slot="time"></span>
         </template>

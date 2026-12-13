@@ -12,6 +12,9 @@
 - Tabellenziffern, damit Uhrzeiten und Daten sauber untereinander stehen
 - Kompakte Liste: hat ein Datum zwei Schichten, steht es nur einmal da, die Trennlinie beginnt erst beim Schichtnamen
 - „Früh“ und „Spät“ haben eine Mindestbreite (36px), damit die Uhrzeiten bündig untereinander stehen
+- Neues Schicht-Icon (Figma: icon/Tageszeit): Kreis mit gefüllter linker (Früh) bzw. rechter (Spät) Hälfte, überall vor „Früh“/„Spät“ – auch in der kompakten Liste und im Karten-Titel
+- Begrüßung oben wechselt zufällig pro Besuch (Moin, Servus, Hola, Bonjour, Salam …)
+- Kleine Konfetti-Animation, wenn eine Schicht übernommen wird (aus bei „Bewegung reduzieren“)
 
 ## 0.6.1 – 2026-12-13
 

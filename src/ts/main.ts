@@ -7,6 +7,7 @@ import Sheet from '@ts/slz/sheet';
 import Who from '@ts/slz/who';
 import NavFilter from '@ts/slz/nav-filter';
 import Toast from '@ts/slz/toast';
+import Confetti from '@ts/slz/confetti';
 
 onReady(() => {
     // UI components subscribe to store events, so they initialize first
@@ -15,6 +16,7 @@ onReady(() => {
     Schedule.getInstance();
     Who.getInstance();
     NavFilter.getInstance();
+    Confetti.getInstance();
 
     Store.getInstance()
         .load()
