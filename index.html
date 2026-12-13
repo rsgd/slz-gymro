@@ -9,6 +9,13 @@
         <meta name="robots" content="noindex">
         <title>SLZ Schichtplan</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="application-name" content="SLZ">
+        <meta name="apple-mobile-web-app-title" content="SLZ">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap">
@@ -67,7 +74,9 @@
         <template id="tpl-shift">
             <button class="shift js-shift" type="button">
                 <span class="shift__label">
-                    <span class="shift__arrow" aria-hidden="true">↪</span>
+                    <svg class="shift__icon" viewBox="0 0 12 21" aria-hidden="true">
+                        <path d="M10.7 15.5C5.18 15.5.7 11.02.7 5.5" />
+                    </svg>
                     <span data-slot="name"></span>
                     <span class="shift__time" data-slot="time"></span>
                     <span class="shift__note" data-slot="note">wieder frei</span>
@@ -203,7 +212,7 @@
                 </div>
                 <div class="sheet__chips" data-slot="chips"></div>
                 <p class="sheet__label" data-slot="empty">Noch keine Personen angelegt.</p>
-                <button class="btn btn--link" type="button" data-action="people">Personen verwalten</button>
+                <button class="btn" type="button" data-action="people">Personen verwalten</button>
                 <button class="btn" type="button" data-action="close">Abbrechen</button>
             </div>
         </template>

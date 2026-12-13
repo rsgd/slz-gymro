@@ -210,14 +210,31 @@ export default class Sheet {
         return fragment;
     }
 
-    protected swatches(): DocumentFragment {
-        const fragment = document.createDocumentFragment();
+    /** Colors used by other people; each color belongs to one person only */
+    protected takenColors(exceptId?: string): Set<number> {
+        return new Set(this.store.people.filter((p) => p.id !== exceptId).map((p) => p.color));
+    }
+
+    protected firstFreeColor(): number {
+        const taken = this.takenColors();
         for (let color = 1; color <= config.tagColors; color++) {
-            const swatch = firstElement(cloneTemplate('tpl-swatch'));
+            if (!taken.has(color)) return color;
+        }
+        return 1;
+    }
+
+    protected swatches(exceptId?: string): DocumentFragment {
+        const fragment = document.createDocumentFragment();
+        const taken = this.takenColors(exceptId);
+
+        for (let color = 1; color <= config.tagColors; color++) {
+            const swatch = firstElement<HTMLButtonElement>(cloneTemplate('tpl-swatch'));
+            const used = taken.has(color);
             swatch.dataset.color = String(color);
             swatch.style.setProperty('--_tag-color', `var(--tag-${color})`);
-            swatch.setAttribute('aria-label', `Farbe ${color}`);
+            swatch.setAttribute('aria-label', used ? `Farbe ${color}, vergeben` : `Farbe ${color}`);
             swatch.setAttribute('aria-pressed', String(color === this.color));
+            swatch.disabled = used;
             fragment.append(swatch);
         }
         return fragment;
@@ -290,7 +307,7 @@ export default class Sheet {
     }
 
     protected buildPeople(): DocumentFragment {
-        this.color = 1;
+        this.color = this.firstFreeColor();
         const fragment = cloneTemplate('tpl-sheet-people');
         const list = document.createDocumentFragment();
 
@@ -317,7 +334,7 @@ export default class Sheet {
         this.color = person.color;
         const fragment = cloneTemplate('tpl-sheet-edit');
         fill(fragment, 'badge', this.badge(person));
-        fill(fragment, 'swatches', this.swatches());
+        fill(fragment, 'swatches', this.swatches(person.id));
 
         const input = fragment.querySelector<HTMLInputElement>('input[name="name"]');
         if (input) input.value = person.name;

@@ -32,7 +32,8 @@ $colors-dark: (
     'shadow': rgb(0 0 0 / 40%),
 );
 
-// Tag colors (Antwerp) — identical in both modes, always black text
+// Tag colors: 1–8 Antwerp, 9–16 Luzern — identical in both modes, always black text
+// Each color belongs to one person only
 $tag-colors: (
     1: #22d12e,
     2: #14b2f2,
@@ -42,6 +43,14 @@ $tag-colors: (
     6: #4fc3c7,
     7: #b48cff,
     8: #ff5a4f,
+    9: #1ee85b,
+    10: #3db8f5,
+    11: #ff7ddc,
+    12: #b9a6ff,
+    13: #d9f95a,
+    14: #ffc2ee,
+    15: #a6f5c4,
+    16: #4c8dff,
 );
 
 // Radii

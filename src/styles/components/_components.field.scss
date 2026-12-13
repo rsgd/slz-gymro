@@ -20,9 +20,10 @@
 
 /* Color swatches */
 
+// Two rows of 8: Antwerp on top, Luzern below
 .swatches {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(8, 1.75rem);
     gap: var(--space-100);
     padding-block: var(--space-150);
 }
@@ -36,5 +37,11 @@
     &[aria-pressed="true"] {
         outline: 0.09375rem solid var(--text-primary);
         outline-offset: 0.125rem;
+    }
+
+    // Already used by another person
+    &:disabled {
+        opacity: 0.2;
+        cursor: not-allowed;
     }
 }

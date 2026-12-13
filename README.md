@@ -11,6 +11,8 @@ Schichtplan für das Schüler-Selbstlernzentrum (SLZ) der Freitagsgruppe. Eltern
 - Freie Schicht antippen: selbst übernehmen oder jemand anderen eintragen.
 - Besetzte Schicht antippen: Person ändern oder die Schicht freigeben, danach steht dort „wieder frei“.
 - `···` am Tag: Termin mit Grund schließen (z. B. Schulfest) oder wieder öffnen.
+- Personen haben eindeutige Farben (16 Stück: Antwerp und Luzern). Eine vergebene Farbe kann niemand zweites wählen.
+- Installierbar als App (PWA): im Browser „Zum Home-Bildschirm“. Icon „SLZ“ auf Türkis.
 - Filter unten: Alle, Meine, Offen. „Meine“ und „Offen“ zeigen eine kompakte Liste mit einer Zeile pro Schicht (Datum, Schicht, Uhrzeit).
 - „Hallo …“ im Kopf: eigenen Namen wählen (wird pro Gerät gemerkt) und Personen verwalten, also hinzufügen, Name und Farbe ändern oder mit Passwort entfernen.
 - Gesetzliche Feiertage in NRW werden berechnet und ausgegraut. Schulferien trägt man in `config.ferien` in `src/ts/slz/config.ts` ein.
