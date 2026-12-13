@@ -25,6 +25,11 @@
     color: var(--text-primary);
     background-color: var(--bg-sheet);
 
+    // Focused programmatically on open, see sheet.ts
+    &:focus-visible {
+        outline: none;
+    }
+
     &::backdrop {
         @include glass(1.125rem);
         background-color: var(--bg-scrim);

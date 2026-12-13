@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 – 2026-12-13
+
+- Beim Öffnen eines Sheets bekommt nicht mehr der erste Tag den Fokusrahmen
+
 ## 0.2.0 – 2026-12-13
 
 - Dark Mode nach Figma-Hauptentwurf E, folgt der Systemeinstellung
