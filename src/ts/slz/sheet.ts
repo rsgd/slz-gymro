@@ -411,6 +411,11 @@ export default class Sheet {
             case 'free': {
                 this.close();
                 const wasMine = this.isMine(date, index);
+                const freedId =
+                    date !== undefined && index !== undefined
+                        ? this.store.shiftAt(date, index)?.personId
+                        : null;
+                if (freedId) publish('shift.freeing', { date, slot: index, personId: freedId });
                 const ok = await this.store.run('PUT', `shifts/${date}/${index}`, {
                     personId: null,
                 });

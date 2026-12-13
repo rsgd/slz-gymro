@@ -52,3 +52,10 @@ export interface ShiftAssigned {
     slot: number;
     color: number;
 }
+
+/** Payload of `shift.freeing`, published right before a shift is freed */
+export interface ShiftFreeing {
+    date: string;
+    slot: number;
+    personId: string;
+}

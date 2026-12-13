@@ -64,7 +64,8 @@
         <template id="tpl-day">
             <div class="day">
                 <button class="day__head js-day" type="button">
-                    <span data-slot="date"></span>
+                    <span class="day__date" data-slot="date"></span>
+                    <span class="day__reason" data-slot="reason" hidden></span>
                     <span class="dots" data-slot="dots" aria-label="Termin-Optionen">···</span>
                 </button>
                 <div class="day__shifts" data-slot="shifts"></div>
@@ -96,10 +97,6 @@
                 </span>
                 <span class="list-row__action" data-slot="action">Eintragen</span>
             </button>
-        </template>
-
-        <template id="tpl-shift-off">
-            <p class="shift shift--off" data-slot="text"></p>
         </template>
 
         <template id="tpl-empty">

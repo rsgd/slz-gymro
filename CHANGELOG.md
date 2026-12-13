@@ -7,6 +7,8 @@
 - Wer die eigene Schicht freigibt oder abgibt, wird erinnert, den Termin auch im Kalender zu löschen
 - iOS: Karten bleiben bei offener Tastatur unten angedockt (folgen dem sichtbaren Bereich)
 - Uhrzeiten brechen nicht mehr um (z. B. im Karten-Titel)
+- Freigegebene Schicht: das Namens-Tag löst sich auf, „Eintragen“ blendet an derselben Stelle ein (aus bei „Bewegung reduzieren“)
+- Tage ohne Öffnung (Feiertage, Ferien, geschlossen) sind einzeilig wie die kompakte Liste und stehen im neuen dritten Grauwert (`text-tertiary`)
 - Personen stehen überall alphabetisch (Auswahl, Personenliste)
 - Sticky Monat wieder deckender (82 %, wie der Filter unten), Blur bleibt
 
