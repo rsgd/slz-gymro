@@ -120,7 +120,13 @@ export default class Sheet {
         dialog.replaceChildren(this.build(name));
         if (!dialog.open) dialog.showModal();
 
-        dialog.querySelector<HTMLInputElement>('input')?.focus();
+        // Focus the first input, otherwise the dialog itself (no focus ring on the first chip)
+        const input = dialog.querySelector<HTMLInputElement>('input');
+        if (input) {
+            input.focus();
+        } else {
+            dialog.focus();
+        }
         cInfo('Sheet opened:', name);
     }
 
