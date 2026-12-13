@@ -81,6 +81,10 @@
     margin-inline-end: calc(var(--space-150) - var(--space-100));
 }
 
+.sheet__name {
+    min-inline-size: $shift-name-width;
+}
+
 .sheet__secondary {
     @include text-style("body");
     color: var(--text-secondary);

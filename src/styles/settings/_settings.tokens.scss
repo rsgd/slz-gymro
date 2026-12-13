@@ -53,6 +53,9 @@ $tag-colors: (
     16: #4c8dff,
 );
 
+// Minimum width of "Früh" / "Spät", so the times line up (Figma: 36)
+$shift-name-width: 2.25rem;
+
 // Radii
 $radius: (
     'element': 0.75rem, // 12px

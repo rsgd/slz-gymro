@@ -27,6 +27,7 @@ export default class Schedule {
         offClass: 'is-off',
         takenClass: 'is-taken',
         compactClass: 'schedule--compact',
+        continuedClass: 'list-row--continued',
     };
 
     protected store = Store.getInstance();
@@ -167,9 +168,14 @@ export default class Schedule {
         const element = firstElement(cloneTemplate('tpl-list'));
 
         for (const date of dates) {
+            let first = true;
             config.shifts.forEach((name, i) => {
                 const row = this.renderRow(date, i, name);
-                if (row) element.append(row);
+                if (!row) return;
+                // Second shift of the same day: date only once, hairline indented
+                row.classList.toggle(this.config.continuedClass, !first);
+                element.append(row);
+                first = false;
             });
         }
 

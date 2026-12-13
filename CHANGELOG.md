@@ -10,6 +10,8 @@
 - Schicht-Karten: Titel wie die kompakte Zeile (Datum, Schicht, Uhrzeit); Button „Schicht selbst übernehmen“ in der eigenen Farbe
 - Eingabefelder in den Karten werden nicht mehr automatisch fokussiert (keine Tastatur beim Öffnen)
 - Tabellenziffern, damit Uhrzeiten und Daten sauber untereinander stehen
+- Kompakte Liste: hat ein Datum zwei Schichten, steht es nur einmal da, die Trennlinie beginnt erst beim Schichtnamen
+- „Früh“ und „Spät“ haben eine Mindestbreite (36px), damit die Uhrzeiten bündig untereinander stehen
 
 ## 0.6.1 – 2026-12-13
 
