@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 – unveröffentlicht
+## 0.8.0 – 2026-12-13
 
 - „Zum Kalender hinzufügen“ in der Karte der eigenen Schicht: auf iPhone/Mac öffnet sich der Kalender-Dialog, auf Android Google Kalender mit vorausgefülltem Termin, sonst wird eine .ics-Datei geladen
 - Neuer API-Pfad `GET /api/ics/:datum/:slot` (ohne Zugangscode, enthält keine Daten aus der Datenbank)
