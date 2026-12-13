@@ -11,7 +11,7 @@
     @include glass(0.25rem);
     position: fixed;
     inset-inline-start: 50%;
-    inset-block-end: calc(var(--space-400) + env(safe-area-inset-bottom) * 0.5);
+    inset-block-end: calc(var(--space-150) + env(safe-area-inset-bottom) * 0.5);
     z-index: map.get($z-index, nav-filter);
     display: flex;
     align-items: center;

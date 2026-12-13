@@ -18,7 +18,7 @@
     <body>
         <main class="page">
             <header class="head">
-                <h1 class="head__title">Freitagsgruppe</h1>
+                <h1 class="head__title">SLZ Freitagsgruppe</h1>
                 <button class="head__who js-who" type="button">
                     <span class="js-who-label">Hallo</span>
                     <span class="dots" aria-hidden="true">···</span>
@@ -46,15 +46,10 @@
 
         <template id="tpl-month">
             <section class="month-group">
-                <button class="month js-month" type="button" aria-expanded="true">
+                <h2 class="month">
                     <span data-slot="label"></span>
-                    <span class="month__info">
-                        <span data-slot="info"></span>
-                        <svg class="month__icon" viewBox="0 0 10 7" aria-hidden="true">
-                            <path d="M5 7 0 0h10z" />
-                        </svg>
-                    </span>
-                </button>
+                    <span class="month__info" data-slot="info"></span>
+                </h2>
                 <div class="month-group__days" data-slot="days"></div>
             </section>
         </template>
@@ -78,6 +73,22 @@
                     <span class="shift__note" data-slot="note">wieder frei</span>
                 </span>
                 <span class="shift__action" data-slot="action">Eintragen</span>
+            </button>
+        </template>
+
+        <template id="tpl-list">
+            <div class="list"></div>
+        </template>
+
+        <template id="tpl-row">
+            <button class="list-row js-shift" type="button">
+                <span class="list-row__date" data-slot="date"></span>
+                <span class="list-row__label">
+                    <span data-slot="name"></span>
+                    <span class="list-row__secondary" data-slot="time"></span>
+                    <span class="list-row__secondary" data-slot="note">wieder frei</span>
+                </span>
+                <span class="list-row__action" data-slot="action">Eintragen</span>
             </button>
         </template>
 

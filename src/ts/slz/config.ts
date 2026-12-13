@@ -2,7 +2,7 @@
  * Project configuration
  */
 export const config = {
-    group: 'Freitagsgruppe',
+    group: 'SLZ Freitagsgruppe',
     shifts: ['Früh', 'Spät'],
     shiftTimes: ['09:30–11:30', '11:30–13:30'],
     weekday: 5, // Friday

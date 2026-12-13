@@ -7,10 +7,16 @@
   Months, days and shifts
 \*------------------------------------*/
 
+// 1. More air between the header and the first month
+// 2. Compact list (Meine / Offen) packs the months closer
 .schedule {
     display: grid;
     gap: var(--space-500);
-    margin-block-start: var(--space-75);
+    margin-block-start: var(--space-500); // [1]
+}
+
+.schedule--compact {
+    gap: var(--space-350); // [2]
 }
 
 .schedule__empty {
@@ -24,12 +30,13 @@
 .month-group__days {
     display: grid;
     gap: var(--space-350);
-    padding-block-start: var(--space-175);
+    padding-block-start: var(--space-50);
 }
 
 // 1. Sticky glass pill, stays on top while scrolling
+// 2. Same headline style as the group name in the header
 .month {
-    @include text-style("strong");
+    @include text-style("headline"); // [2]
     @include glass(1rem);
     position: sticky; // [1]
     inset-block-start: max(var(--space-100), env(safe-area-inset-top)); // [1]
@@ -46,24 +53,8 @@
 
 .month__info {
     @include text-style("body");
-    display: flex;
-    align-items: center;
-    gap: var(--space-150);
+    text-transform: none;
     color: var(--text-secondary);
-}
-
-.month__icon {
-    inline-size: 0.625rem;
-    block-size: 0.4375rem;
-    fill: currentcolor;
-
-    @include animate() {
-        transition: transform 0.2s;
-    }
-
-    .month[aria-expanded="false"] & {
-        transform: rotate(-90deg);
-    }
 }
 
 /* Day */
@@ -132,5 +123,54 @@
 .shift__time,
 .shift__note,
 .shift__action {
+    color: var(--text-secondary);
+}
+
+/* Compact list (Meine / Offen) */
+
+// One card per month, rows separated by inset hairlines
+.list {
+    display: grid;
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
+}
+
+// 1. Fixed date column, so "Früh" and "Spät" line up
+// 2. Hairline inset by 16px, like in the day cards
+.list-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    inline-size: 100%;
+    block-size: var(--size-element);
+    padding-inline: var(--space-225) var(--space-200);
+    border-radius: var(--radius-element);
+    text-align: start;
+
+    & + &::before {
+        content: "";
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: var(--space-200); // [2]
+        border-block-start: 1px solid var(--line-hair);
+    }
+}
+
+.list-row__date {
+    @include text-style("strong");
+    flex: 0 0 3.25rem; // [1]
+}
+
+.list-row__label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-100);
+    min-inline-size: 0;
+}
+
+.list-row__secondary,
+.list-row__action {
     color: var(--text-secondary);
 }
