@@ -136,7 +136,7 @@ async function state(db: D1Database): Promise<Response> {
         db.batch([
             db
                 .prepare(
-                    'SELECT id, name, color FROM people WHERE grp = ? ORDER BY created_at, name',
+                    'SELECT id, name, color FROM people WHERE grp = ? ORDER BY name COLLATE NOCASE',
                 )
                 .bind(GROUP),
             db
