@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 – 2026-12-13
+
+- Automatisches Deployment per GitHub Actions: `main` → Produktion, `develop` → Vorschau
+- Pull Requests werden gebaut und geprüft
+
 ## 0.2.1 – 2026-12-13
 
 - Beim Öffnen eines Sheets bekommt nicht mehr der erste Tag den Fokusrahmen

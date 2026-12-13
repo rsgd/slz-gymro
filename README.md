@@ -67,6 +67,26 @@ npm run dev
 
 Gehostet auf Cloudflare Pages, Projekt `slz-gymro`, mit D1-Datenbank `slz-gymro`.
 
+### Automatisch (GitHub Actions)
+
+Jeder Push deployt über [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+| Branch | Ziel |
+|---|---|
+| `main` | <https://slz-gymro.pages.dev>, vorher werden die D1-Migrationen eingespielt |
+| `develop` | <https://develop.slz-gymro.pages.dev> |
+| Pull Requests | nur Build, kein Deploy |
+
+Einmalig nötig ist das Repository-Secret `CLOUDFLARE_API_TOKEN`:
+
+1. In Cloudflare unter *My Profile › API Tokens › Create Token › Custom token* einen Token anlegen mit
+   - *Account › Cloudflare Pages › Edit*
+   - *Account › D1 › Edit*
+   - *Account Resources:* nur das private Konto
+2. In GitHub unter *Settings › Secrets and variables › Actions* als `CLOUDFLARE_API_TOKEN` speichern.
+
+### Manuell
+
 ```sh
 npx wrangler login
 npm run db:migrate        # Migrationen auf die echte Datenbank
@@ -74,7 +94,9 @@ npm run deploy            # Build + Branch main → slz-gymro.pages.dev
 npm run deploy:develop    # Build + Branch develop → develop.slz-gymro.pages.dev
 ```
 
-Secrets setzt man einmalig pro Umgebung:
+### Secrets
+
+Einmalig pro Umgebung (Produktion und Vorschau):
 
 ```sh
 npx wrangler pages secret put ACCESS_CODE --project-name slz-gymro
