@@ -6,7 +6,7 @@
 - Monatskopf zeigt „X Schichten offen“
 - „Früh“/„Spät“ im selben hellen Ton wie die Uhrzeit
 - Filter unten: der aktive Eintrag heißt „Alle Schichten“, „Meine Schichten“ oder „Offene Schichten“
-- Sticky Monat und Filter unten: transparenter, etwas dunkler, weniger Blur – der Inhalt dahinter bleibt erkennbar; der aktive Filter steht weiß (Dark: hellgrau) darauf
+- Sticky Monat und Filter unten: transparenter, etwas dunkler, weniger Blur – der Inhalt dahinter bleibt erkennbar; der Filter bleibt weiß mit grauem aktiven Eintrag, nur durchscheinend
 - Schicht-Karten: Titel wie die kompakte Zeile (Datum, Schicht, Uhrzeit); Button „Schicht selbst übernehmen“ in der eigenen Farbe
 - Eingabefelder in den Karten werden nicht mehr automatisch fokussiert (keine Tastatur beim Öffnen)
 - Tabellenziffern, damit Uhrzeiten und Daten sauber untereinander stehen
