@@ -1,0 +1,224 @@
+/**
+ * API for the SLZ Schichtplan (Cloudflare Pages Functions + D1)
+ *
+ * Bindings / variables:
+ * - DB              D1 database
+ * - ACCESS_CODE     Access code for everyone (secret)
+ * - ADMIN_PASSWORD  Password for removing people (secret)
+ *
+ * Every request needs the header `X-Access-Code`.
+ */
+
+interface Env {
+    DB?: D1Database;
+    ACCESS_CODE?: string;
+    ADMIN_PASSWORD?: string;
+}
+
+type Body = Record<string, unknown>;
+
+const GROUP = 'freitag';
+const SLOTS = 2;
+const COLORS = 8;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const json = (data: unknown, status = 200): Response =>
+    new Response(JSON.stringify(data), {
+        status,
+        headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'cache-control': 'no-store',
+        },
+    });
+
+const fail = (status: number, error: string): Response => json({ error }, status);
+
+/**
+ * Constant-time comparison, so codes can't be guessed via response times
+ */
+async function same(a: string, b: string): Promise<boolean> {
+    const encoder = new TextEncoder();
+    const [x, y] = await Promise.all(
+        [a, b].map((s) => crypto.subtle.digest('SHA-256', encoder.encode(s))),
+    );
+    const u = new Uint8Array(x);
+    const v = new Uint8Array(y);
+    let diff = 0;
+    for (let i = 0; i < u.length; i++) diff |= u[i] ^ v[i];
+    return diff === 0;
+}
+
+async function readBody(request: Request): Promise<Body> {
+    try {
+        const body = await request.json();
+        return body && typeof body === 'object' ? (body as Body) : {};
+    } catch {
+        return {};
+    }
+}
+
+const cleanName = (name: unknown): string =>
+    typeof name === 'string' ? name.trim().slice(0, 40) : '';
+
+const cleanColor = (color: unknown): number | null =>
+    typeof color === 'number' && Number.isInteger(color) && color >= 1 && color <= COLORS
+        ? color
+        : null;
+
+async function state(db: D1Database): Promise<Response> {
+    const [people, shifts, closures] = await db.batch([
+        db
+            .prepare('SELECT id, name, color FROM people WHERE grp = ? ORDER BY created_at, name')
+            .bind(GROUP),
+        db
+            .prepare('SELECT date, slot, person_id AS personId, freed FROM shifts WHERE grp = ?')
+            .bind(GROUP),
+        db.prepare('SELECT date, reason FROM closures WHERE grp = ?').bind(GROUP),
+    ]);
+
+    return json({
+        people: people.results,
+        shifts: shifts.results,
+        closures: closures.results,
+    });
+}
+
+async function putShift(db: D1Database, request: Request, date: string, slot: number) {
+    const { personId = null } = await readBody(request);
+    if (personId !== null && typeof personId !== 'string') return fail(400, 'Ungültige Person.');
+
+    if (personId !== null) {
+        const person = await db
+            .prepare('SELECT id FROM people WHERE id = ? AND grp = ?')
+            .bind(personId, GROUP)
+            .first();
+        if (!person) return fail(404, 'Person nicht gefunden.');
+    }
+
+    await db
+        .prepare(
+            `INSERT INTO shifts (grp, date, slot, person_id, freed) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT (grp, date, slot)
+             DO UPDATE SET person_id = ?4, freed = ?5, updated_at = datetime('now')`,
+        )
+        .bind(GROUP, date, slot, personId, personId === null ? 1 : 0)
+        .run();
+
+    return state(db);
+}
+
+async function putClosure(db: D1Database, request: Request, date: string) {
+    const { reason } = await readBody(request);
+    const text = (typeof reason === 'string' && reason.trim().slice(0, 80)) || 'ohne Angabe';
+
+    await db.batch([
+        db
+            .prepare(
+                `INSERT INTO closures (grp, date, reason) VALUES (?1, ?2, ?3)
+                 ON CONFLICT (grp, date) DO UPDATE SET reason = ?3, updated_at = datetime('now')`,
+            )
+            .bind(GROUP, date, text),
+        db.prepare('DELETE FROM shifts WHERE grp = ? AND date = ?').bind(GROUP, date),
+    ]);
+
+    return state(db);
+}
+
+async function postPerson(db: D1Database, request: Request) {
+    const { name, color } = await readBody(request);
+    const clean = cleanName(name);
+    if (!clean) return fail(400, 'Name fehlt.');
+
+    await db
+        .prepare('INSERT INTO people (id, grp, name, color) VALUES (?, ?, ?, ?)')
+        .bind(crypto.randomUUID(), GROUP, clean, cleanColor(color) ?? 1)
+        .run();
+
+    const response = await state(db);
+    return new Response(response.body, { status: 201, headers: response.headers });
+}
+
+async function patchPerson(db: D1Database, request: Request, id: string) {
+    const { name, color } = await readBody(request);
+    const result = await db
+        .prepare(
+            `UPDATE people SET name = COALESCE(?1, name), color = COALESCE(?2, color)
+             WHERE id = ?3 AND grp = ?4`,
+        )
+        .bind(cleanName(name) || null, cleanColor(color), id, GROUP)
+        .run();
+
+    if (!result.meta.changes) return fail(404, 'Person nicht gefunden.');
+    return state(db);
+}
+
+async function deletePerson(db: D1Database, request: Request, env: Env, id: string) {
+    const password = request.headers.get('x-admin-password') ?? '';
+    if (!env.ADMIN_PASSWORD || !(await same(password, env.ADMIN_PASSWORD))) {
+        return fail(403, 'Passwort stimmt nicht.');
+    }
+
+    // Shifts of the removed person become free again
+    await db.batch([
+        db
+            .prepare(
+                'UPDATE shifts SET person_id = NULL, freed = 1 WHERE grp = ? AND person_id = ?',
+            )
+            .bind(GROUP, id),
+        db.prepare('DELETE FROM people WHERE id = ? AND grp = ?').bind(id, GROUP),
+    ]);
+
+    return state(db);
+}
+
+export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, params }) => {
+    if (!env.DB) return fail(500, 'Datenbank ist nicht verbunden.');
+    if (!env.ACCESS_CODE) return fail(500, 'Zugangscode ist nicht eingerichtet.');
+
+    const code = request.headers.get('x-access-code') ?? '';
+    if (!(await same(code, env.ACCESS_CODE))) return fail(401, 'Falscher Zugangscode.');
+
+    const db = env.DB;
+    const path = Array.isArray(params.path) ? params.path : params.path ? [params.path] : [];
+    const [resource, a = '', b = ''] = path;
+    const method = request.method;
+
+    try {
+        // GET /api/state
+        if (resource === 'state' && method === 'GET') return await state(db);
+
+        // PUT /api/shifts/:date/:slot  { personId: string | null }
+        if (resource === 'shifts' && method === 'PUT') {
+            const slot = Number(b);
+            if (!DATE.test(a) || !Number.isInteger(slot) || slot < 0 || slot >= SLOTS) {
+                return fail(400, 'Ungültige Schicht.');
+            }
+            return await putShift(db, request, a, slot);
+        }
+
+        // PUT /api/closures/:date { reason }  |  DELETE /api/closures/:date
+        if (resource === 'closures' && DATE.test(a)) {
+            if (method === 'PUT') return await putClosure(db, request, a);
+            if (method === 'DELETE') {
+                await db
+                    .prepare('DELETE FROM closures WHERE grp = ? AND date = ?')
+                    .bind(GROUP, a)
+                    .run();
+                return await state(db);
+            }
+        }
+
+        // POST /api/people { name, color }
+        if (resource === 'people' && !a && method === 'POST') return await postPerson(db, request);
+
+        // PATCH /api/people/:id { name?, color? }  |  DELETE /api/people/:id
+        if (resource === 'people' && a) {
+            if (method === 'PATCH') return await patchPerson(db, request, a);
+            if (method === 'DELETE') return await deletePerson(db, request, env, a);
+        }
+
+        return fail(404, 'Unbekannte Anfrage.');
+    } catch {
+        return fail(500, 'Serverfehler.');
+    }
+};

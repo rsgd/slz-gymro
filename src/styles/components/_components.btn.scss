@@ -1,0 +1,61 @@
+@use "tools/tools.mixins" as *;
+
+/*------------------------------------*\
+  #BUTTONS AND ROWS
+\*------------------------------------*/
+
+// Grey button, all buttons look the same (no primary/secondary)
+.btn,
+.row {
+    display: flex;
+    align-items: center;
+    inline-size: 100%;
+    block-size: var(--size-element);
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
+
+    @include hover() {
+        background-color: var(--bg-element-hover);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}
+
+.btn {
+    justify-content: center;
+    padding-inline: var(--space-200);
+}
+
+.btn--link {
+    color: var(--text-secondary);
+    background-color: transparent;
+
+    @include hover() {
+        color: var(--text-primary);
+        background-color: transparent;
+    }
+}
+
+// Row with a label and a tag on the right
+.row {
+    justify-content: space-between;
+    padding-inline: var(--space-225) var(--space-50);
+}
+
+// Person in the "Personen verwalten" list
+.person-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: var(--size-element);
+    padding-inline: var(--space-50) var(--space-75);
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
+}
+
+.person-row__edit {
+    padding: var(--space-150) var(--space-100);
+    border-radius: var(--radius-tag);
+}

@@ -1,0 +1,128 @@
+@use "sass:map";
+@use "settings/settings.z-index" as *;
+@use "tools/tools.mixins" as *;
+
+/*------------------------------------*\
+  #SCHEDULE
+  Months, days and shifts
+\*------------------------------------*/
+
+.schedule {
+    display: grid;
+    gap: var(--space-500);
+    margin-block-start: var(--space-75);
+}
+
+.schedule__empty {
+    padding-block: var(--space-500);
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+/* Month */
+
+.month-group__days {
+    display: grid;
+    gap: var(--space-350);
+    padding-block-start: var(--space-175);
+}
+
+// 1. Sticky glass pill, stays on top while scrolling
+.month {
+    @include text-style("strong");
+    @include glass(1rem);
+    position: sticky; // [1]
+    inset-block-start: max(var(--space-100), env(safe-area-inset-top)); // [1]
+    z-index: map.get($z-index, month);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    block-size: var(--size-element);
+    padding-inline: var(--space-225);
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element-blur);
+}
+
+.month__info {
+    @include text-style("body");
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    color: var(--text-secondary);
+}
+
+.month__icon {
+    inline-size: 0.625rem;
+    block-size: 0.4375rem;
+    fill: currentcolor;
+
+    @include animate() {
+        transition: transform 0.2s;
+    }
+
+    .month[aria-expanded="false"] & {
+        transform: rotate(-90deg);
+    }
+}
+
+/* Day */
+
+.day {
+    display: grid;
+    gap: var(--space-50);
+}
+
+.day__shifts {
+    display: grid;
+    gap: var(--space-50);
+}
+
+.day__head {
+    @include text-style("strong");
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    block-size: var(--size-element);
+    padding-inline: var(--space-225) var(--space-175);
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
+
+    &.is-off {
+        color: var(--text-secondary);
+    }
+}
+
+/* Shift */
+
+// 1. Tags sit 4px inside the shift, "Eintragen" aligns with the tag label
+.shift {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    block-size: var(--size-element);
+    padding-inline: var(--space-225) var(--space-200); // [1]
+    border-radius: var(--radius-element);
+    background-color: var(--bg-element);
+
+    &.is-taken {
+        padding-inline-end: var(--space-50); // [1]
+    }
+}
+
+.shift--off {
+    color: var(--text-secondary);
+}
+
+.shift__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-100);
+}
+
+.shift__note,
+.shift__action {
+    color: var(--text-secondary);
+}

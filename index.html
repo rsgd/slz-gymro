@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+        <meta name="robots" content="noindex">
+        <title>SLZ Schichtplan</title>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap">
+        <script type="module" src="/src/ts/main.ts"></script>
+    </head>
+
+    <body>
+        <main class="page">
+            <header class="head">
+                <h1 class="head__title">Freitagsgruppe</h1>
+                <button class="head__who js-who" type="button">
+                    <span class="js-who-label">Hallo</span>
+                    <span class="dots" aria-hidden="true">···</span>
+                </button>
+            </header>
+
+            <div class="schedule js-schedule"></div>
+
+            <noscript>
+                <p class="schedule__empty">Der Schichtplan braucht JavaScript.</p>
+            </noscript>
+        </main>
+
+        <nav class="nav-filter js-nav-filter" aria-label="Filter">
+            <button class="nav-filter__item" type="button" data-filter="all" aria-pressed="true">Alle</button>
+            <button class="nav-filter__item" type="button" data-filter="mine" aria-pressed="false">Meine</button>
+            <button class="nav-filter__item" type="button" data-filter="open" aria-pressed="false">Offen</button>
+        </nav>
+
+        <dialog class="sheet js-sheet" aria-labelledby="sheet-title"></dialog>
+
+        <div class="toast js-toast" role="status" aria-live="polite"></div>
+
+        <!-- Schedule -->
+
+        <template id="tpl-month">
+            <section class="month-group">
+                <button class="month js-month" type="button" aria-expanded="true">
+                    <span data-slot="label"></span>
+                    <span class="month__info">
+                        <span data-slot="info"></span>
+                        <svg class="month__icon" viewBox="0 0 10 7" aria-hidden="true">
+                            <path d="M5 7 0 0h10z" />
+                        </svg>
+                    </span>
+                </button>
+                <div class="month-group__days" data-slot="days"></div>
+            </section>
+        </template>
+
+        <template id="tpl-day">
+            <div class="day">
+                <button class="day__head js-day" type="button">
+                    <span data-slot="date"></span>
+                    <span class="dots" data-slot="dots" aria-label="Termin-Optionen">···</span>
+                </button>
+                <div class="day__shifts" data-slot="shifts"></div>
+            </div>
+        </template>
+
+        <template id="tpl-shift">
+            <button class="shift js-shift" type="button">
+                <span class="shift__label">
+                    <span data-slot="name"></span>
+                    <span class="shift__note" data-slot="note">wieder frei</span>
+                </span>
+                <span class="shift__action" data-slot="action">Eintragen</span>
+            </button>
+        </template>
+
+        <template id="tpl-shift-off">
+            <p class="shift shift--off" data-slot="text"></p>
+        </template>
+
+        <template id="tpl-empty">
+            <p class="schedule__empty">Keine Termine für diesen Filter.</p>
+        </template>
+
+        <!-- Tags -->
+
+        <template id="tpl-tag">
+            <span class="tag" data-slot="name"></span>
+        </template>
+
+        <template id="tpl-chip">
+            <button class="tag tag--button" type="button" data-slot="name"></button>
+        </template>
+
+        <template id="tpl-swatch">
+            <button class="swatches__item" type="button" data-action="pick-color" aria-pressed="false"></button>
+        </template>
+
+        <template id="tpl-person-row">
+            <div class="person-row">
+                <span data-slot="tag"></span>
+                <button class="person-row__edit" type="button" data-action="edit-person" data-slot="edit">
+                    <span class="dots" aria-hidden="true">···</span>
+                </button>
+            </div>
+        </template>
+
+        <!-- Sheets -->
+
+        <template id="tpl-sheet-code">
+            <form class="sheet__body" data-form="code">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Zugangscode</h2>
+                </div>
+                <label class="visually-hidden" for="sheet-code">Zugangscode</label>
+                <input class="field" id="sheet-code" name="code" type="password" autocomplete="current-password" placeholder="Code" required>
+                <p class="sheet__error" data-slot="error"></p>
+                <button class="btn sheet__actions" type="submit">Weiter</button>
+            </form>
+        </template>
+
+        <template id="tpl-sheet-shift-open">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                </div>
+                <button class="row" type="button" data-action="assign" data-slot="mine">
+                    <span>Ich übernehme</span>
+                    <span data-slot="mine-tag"></span>
+                </button>
+                <p class="sheet__label" data-slot="label"></p>
+                <div class="sheet__chips" data-slot="chips"></div>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-shift-taken">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                    <span data-slot="badge"></span>
+                </div>
+                <button class="btn" type="button" data-action="change">Person ändern</button>
+                <button class="btn" type="button" data-action="free">Schicht freigeben</button>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-change">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                </div>
+                <div class="sheet__chips" data-slot="chips"></div>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-day-open">
+            <form class="sheet__body" data-form="close-day">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                </div>
+                <label class="visually-hidden" for="sheet-reason">Grund</label>
+                <input class="field" id="sheet-reason" name="reason" autocomplete="off" maxlength="80" placeholder="Grund, z. B. Schulfest">
+                <button class="btn sheet__actions" type="submit">Termin schließen</button>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </form>
+        </template>
+
+        <template id="tpl-sheet-day-closed">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                </div>
+                <button class="btn" type="button" data-action="reopen">Termin wieder öffnen</button>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-who">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Wer bist du?</h2>
+                </div>
+                <div class="sheet__chips" data-slot="chips"></div>
+                <p class="sheet__label" data-slot="empty">Noch keine Personen angelegt.</p>
+                <button class="btn btn--link" type="button" data-action="people">Personen verwalten</button>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-people">
+            <form class="sheet__body" data-form="add-person">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Personen verwalten</h2>
+                </div>
+                <div class="sheet__list" data-slot="list"></div>
+                <label class="sheet__label" for="sheet-name">Person hinzufügen</label>
+                <input class="field" id="sheet-name" name="name" autocomplete="off" maxlength="40" placeholder="Name">
+                <div class="swatches" data-slot="swatches"></div>
+                <button class="btn sheet__actions" type="submit">Hinzufügen</button>
+                <button class="btn" type="button" data-action="close">Fertig</button>
+            </form>
+        </template>
+
+        <template id="tpl-sheet-edit">
+            <form class="sheet__body" data-form="save-person">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Person bearbeiten</h2>
+                    <span data-slot="badge"></span>
+                </div>
+                <label class="visually-hidden" for="sheet-edit-name">Name</label>
+                <input class="field" id="sheet-edit-name" name="name" autocomplete="off" maxlength="40" required>
+                <div class="swatches" data-slot="swatches"></div>
+                <button class="btn sheet__actions" type="submit">Speichern</button>
+                <button class="btn" type="button" data-action="remove">Entfernen</button>
+                <button class="btn" type="button" data-action="people">Abbrechen</button>
+            </form>
+        </template>
+
+        <template id="tpl-sheet-remove">
+            <form class="sheet__body" data-form="remove-person">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Person entfernen</h2>
+                    <span data-slot="badge"></span>
+                </div>
+                <label class="visually-hidden" for="sheet-password">Passwort</label>
+                <input class="field" id="sheet-password" name="password" type="password" autocomplete="off" placeholder="Passwort" required>
+                <p class="sheet__error" data-slot="error"></p>
+                <button class="btn sheet__actions" type="submit">Entfernen</button>
+                <button class="btn" type="button" data-action="edit-person">Abbrechen</button>
+            </form>
+        </template>
+    </body>
+</html>

@@ -1,0 +1,34 @@
+/**
+ * Project configuration
+ */
+export const config = {
+    group: 'Freitagsgruppe',
+    shifts: ['Früh', 'Spät'],
+    weekday: 5, // Friday
+    weeksAhead: 20, // Number of weeks shown from today
+    tagColors: 8,
+
+    // School holidays NRW as [from, to] ranges (inclusive, ISO dates)
+    // Public holidays are calculated in calendar.ts
+    ferien: [] as [string, string][],
+
+    storageKeys: {
+        code: 'slz-code',
+        me: 'slz-me',
+    },
+} as const;
+
+export const MONTHS = [
+    'Januar',
+    'Februar',
+    'März',
+    'April',
+    'Mai',
+    'Juni',
+    'Juli',
+    'August',
+    'September',
+    'Oktober',
+    'November',
+    'Dezember',
+];
