@@ -7,8 +7,9 @@
   Floating filter at the bottom (E/Navigation)
 \*------------------------------------*/
 
+// Same glass as the sticky month: translucent, light blur
 .nav-filter {
-    @include glass(0.25rem);
+    @include glass(0.375rem);
     position: fixed;
     inset-inline-start: 50%;
     inset-block-end: calc(var(--space-150) + env(safe-area-inset-bottom) * 0.5);
@@ -19,7 +20,7 @@
     block-size: var(--size-element);
     padding-inline: var(--space-50);
     border-radius: var(--radius-element);
-    background-color: var(--bg-page);
+    background-color: var(--bg-element-blur);
     box-shadow: 0 0.25rem 1.5rem var(--shadow);
     transform: translateX(-50%);
 }
@@ -33,6 +34,6 @@
 
     &[aria-pressed="true"] {
         color: var(--text-primary);
-        background-color: var(--bg-element);
+        background-color: var(--bg-nav-active);
     }
 }
