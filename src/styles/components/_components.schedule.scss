@@ -117,12 +117,14 @@
     gap: var(--space-100);
 }
 
-// Self-made quarter circle (Figma: Schicht-Icon)
+// Self-made quarter circle (Figma: icon/Schicht), 4px to the shift name
 .shift__icon {
-    inline-size: 0.75rem;
+    flex: none;
+    inline-size: 0.625rem;
     block-size: 1.3125rem;
+    margin-inline-end: calc(var(--space-50) - var(--space-100));
     fill: none;
-    stroke: currentcolor;
+    stroke: var(--text-secondary);
     stroke-width: 1.4;
 }
 
