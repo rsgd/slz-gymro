@@ -83,7 +83,11 @@ export default class Schedule {
 
         // Changes by others become visible when returning to the tab
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && this.store.isLoaded) this.store.load();
+            if (!document.hidden && this.store.hasCode) this.store.load();
+        });
+
+        window.addEventListener('online', () => {
+            if (this.store.hasCode) this.store.load();
         });
     }
 

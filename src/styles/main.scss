@@ -14,6 +14,7 @@
  * Animations...........Keyframes
  *
  * GENERIC
+ * Fonts................Self-hosted Inter
  * Reset................Box-sizing and modern reset
  *
  * ELEMENTS
@@ -34,6 +35,7 @@
 @use "tools/tools.animations" as *;
 
 // GENERIC
+@use "generic/generic.fonts" as *;
 @use "generic/generic.reset" as *;
 
 // ELEMENTS
@@ -46,6 +48,7 @@
 // COMPONENTS
 @use "components/components.head" as *;
 @use "components/components.dots" as *;
+@use "components/components.status" as *;
 @use "components/components.schedule" as *;
 @use "components/components.shift-icon" as *;
 @use "components/components.tag" as *;

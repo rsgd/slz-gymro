@@ -1,23 +1,33 @@
 @use "sass:map";
 @use "settings/settings.z-index" as *;
+@use "settings/settings.tokens" as *;
 @use "tools/tools.mixins" as *;
 
 /*------------------------------------*\
   #TOAST
+  Short message at the top (E/Toast)
 \*------------------------------------*/
 
+// 1. As wide as the column: .page minus its inline padding
+// 2. Same glass surface as the filter at the bottom
 .toast {
+    @include glass(0.375rem); // [2]
     position: fixed;
-    inset-inline-start: 50%;
-    inset-block-start: max(var(--space-200), env(safe-area-inset-top));
+    inset-inline: var(--space-100); // [1]
+    inset-block-start: max(var(--space-100), env(safe-area-inset-top));
     z-index: map.get($z-index, toast);
-    max-inline-size: calc(100% - 2rem);
-    padding: var(--space-175) var(--space-225);
+    display: flex;
+    align-items: center;
+    max-inline-size: calc(#{$max-width} - 2 * var(--space-100)); // [1]
+    min-block-size: var(--size-element);
+    margin-inline: auto;
+    padding: var(--space-150) var(--space-225);
     border-radius: var(--radius-element);
-    color: var(--bg-page);
-    background-color: var(--text-primary);
+    color: var(--text-primary);
+    background-color: var(--bg-nav); // [2]
+    box-shadow: 0 0.25rem 1.5rem var(--shadow); // [2]
     visibility: hidden;
-    transform: translate(-50%, calc(-100% - 4rem));
+    transform: translateY(calc(-100% - 4rem));
 
     @include animate() {
         transition:
@@ -27,6 +37,6 @@
 
     &.is-visible {
         visibility: visible;
-        transform: translate(-50%, 0);
+        transform: translateY(0);
     }
 }

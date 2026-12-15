@@ -16,9 +16,7 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;800&display=swap">
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
         <script type="module" src="/src/ts/main.ts"></script>
     </head>
 
@@ -31,6 +29,8 @@
                     <span class="dots" aria-hidden="true">···</span>
                 </button>
             </header>
+
+            <p class="status js-status" role="status"></p>
 
             <div class="schedule js-schedule"></div>
 
@@ -135,7 +135,7 @@
                 </div>
                 <label class="visually-hidden" for="sheet-code">Zugangscode</label>
                 <input class="field" id="sheet-code" name="code" type="password" autocomplete="current-password" placeholder="Code" required>
-                <p class="sheet__error" data-slot="error"></p>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Weiter</button>
             </form>
         </template>
@@ -227,6 +227,7 @@
                 <label class="sheet__label" for="sheet-name">Person hinzufügen</label>
                 <input class="field" id="sheet-name" name="name" autocomplete="off" maxlength="40" placeholder="Name">
                 <div class="swatches" data-slot="swatches"></div>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Hinzufügen</button>
                 <button class="btn" type="button" data-action="close">Fertig</button>
             </form>
@@ -241,6 +242,7 @@
                 <label class="visually-hidden" for="sheet-edit-name">Name</label>
                 <input class="field" id="sheet-edit-name" name="name" autocomplete="off" maxlength="40" required>
                 <div class="swatches" data-slot="swatches"></div>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Speichern</button>
                 <button class="btn" type="button" data-action="remove">Entfernen</button>
                 <button class="btn" type="button" data-action="people">Abbrechen</button>
@@ -255,7 +257,7 @@
                 </div>
                 <label class="visually-hidden" for="sheet-password">Passwort</label>
                 <input class="field" id="sheet-password" name="password" type="password" autocomplete="off" placeholder="Passwort" required>
-                <p class="sheet__error" data-slot="error"></p>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Entfernen</button>
                 <button class="btn" type="button" data-action="edit-person">Abbrechen</button>
             </form>

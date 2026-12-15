@@ -1,15 +1,46 @@
 /**
  * Service worker - makes the app installable and opens it without network
  *
- * - /api/* is never cached: the schedule always comes fresh from the server
+ * - /api/* is never cached here: the app itself keeps the last schedule (see store.ts)
  * - Pages: network first, cached copy as fallback when offline
  * - Hashed assets and icons: cache first
  */
-const CACHE = 'slz-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
+const CACHE = 'slz-v2';
+const SHELL = [
+    '/manifest.webmanifest',
+    '/favicon.svg',
+    '/icons/icon-192.png',
+    '/fonts/inter-latin.woff2',
+    '/fonts/inter-latin-ext.woff2',
+];
+
+/**
+ * Saves the page together with the hashed JS and CSS it links to,
+ * so the app opens offline right after the first visit and after every update
+ */
+async function savePage(response) {
+    const html = await response.clone().text();
+    const assets = [...new Set(html.match(/\/assets\/[^"']+/g))];
+    const cache = await caches.open(CACHE);
+    const missing = [];
+    for (const asset of assets) {
+        if (!(await cache.match(asset))) missing.push(asset);
+    }
+    // The page comes last: a saved page always has its assets
+    await cache.addAll(missing);
+    await cache.put('/', response);
+}
+
+async function install() {
+    const cache = await caches.open(CACHE);
+    await cache.addAll(SHELL);
+    const page = await fetch('/', { cache: 'no-cache' });
+    if (!page.ok) throw new Error('Page not available');
+    await savePage(page);
+}
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
+    event.waitUntil(install());
     self.skipWaiting();
 });
 
@@ -32,8 +63,9 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(
             fetch(request)
                 .then((response) => {
-                    const copy = response.clone();
-                    caches.open(CACHE).then((cache) => cache.put('/', copy));
+                    if (response.ok && !response.redirected && url.pathname === '/') {
+                        event.waitUntil(savePage(response.clone()).catch(() => {}));
+                    }
                     return response;
                 })
                 .catch(() => caches.match('/')),

@@ -16,13 +16,16 @@ export class ApiError extends Error {
  *
  * Every request carries the access code stored on the device.
  * Every write returns the full schedule state.
+ * Failures are thrown as ApiError with a German message; status 0 = no connection.
  */
 export default class Api {
     static #instance: Api;
 
     protected config = {
         base: '/api/',
+        readTimeout: 10000, // a dead connection counts as offline
         fallbackError: 'Das hat nicht geklappt.',
+        networkError: 'Keine Verbindung. Bitte versuch es noch mal.',
     };
 
     protected constructor() {}
@@ -40,7 +43,7 @@ export default class Api {
         payload?: unknown,
         headers: Record<string, string> = {},
     ): Promise<ScheduleData> {
-        const response = await fetch(this.config.base + path, {
+        const response = await this.send(path, {
             method,
             headers: {
                 'x-access-code': storage.get(config.storageKeys.code) ?? '',
@@ -61,6 +64,21 @@ export default class Api {
             throw new ApiError(response.status, body.error ?? this.config.fallbackError);
         }
 
+        // Not our API, e.g. the login page of a public wifi
+        if (!body.people) throw new ApiError(0, this.config.networkError);
+
         return body as ScheduleData;
+    }
+
+    /** The browser's own network errors are technical and in English */
+    protected async send(path: string, init: RequestInit): Promise<Response> {
+        try {
+            // Only reads: an aborted write may have been saved already
+            const signal =
+                init.method === 'GET' ? AbortSignal.timeout?.(this.config.readTimeout) : undefined;
+            return await fetch(this.config.base + path, { ...init, signal });
+        } catch {
+            throw new ApiError(0, this.config.networkError);
+        }
     }
 }

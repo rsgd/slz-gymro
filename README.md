@@ -9,7 +9,7 @@ Die App läuft im Browser und lässt sich wie eine App auf dem Handy installiere
 - **Termine:** Zeigt die Termine der nächsten sechs Monate, gruppiert nach Monat. Jeder Termin ist eine Karte mit seinen Schichten und Uhrzeiten.
 - **Eintragen:** Freie Schicht antippen und selbst übernehmen oder jemand anderen eintragen. Eine kleine Konfetti-Animation bestätigt das.
 - **Ändern:** Besetzte Schicht antippen, um die Person zu wechseln oder die Schicht wieder freizugeben.
-- **Kalender:** In der eigenen Schicht trägt „Zum Kalender hinzufügen“ den Termin in den Kalender ein (Apple, Google, Outlook). Der Eintrag ist eine Kopie: Wer die Schicht später abgibt, löscht ihn selbst, die App erinnert daran.
+- **Kalender:** In der eigenen Schicht trägt „Zum Kalender hinzufügen“ den Termin in den Kalender ein (Apple, Google, Outlook). Der Eintrag ist eine Kopie: Wer die Schicht später abgibt, löscht ihn selbst.
 - **Termine schließen:** Über `···` an einem Termin lässt er sich mit Grund schließen (z. B. Schulfest) und später wieder öffnen.
 - **Filter:** Unten wählt man zwischen allen Schichten, den eigenen und den offenen. „Meine“ und „Offen“ zeigen eine kompakte Liste.
 - **Personen:** Jede Person hat eine eigene Farbe, keine Farbe ist doppelt vergeben (16 Farben). Personen lassen sich anlegen und bearbeiten. Entfernen braucht ein zusätzliches Admin-Passwort.
@@ -85,7 +85,8 @@ Die App läuft dann auf <http://localhost:5173>. Den fertigen Build zeigt `npm r
 
 - **Frontend:** HTML, TypeScript und SCSS, gebaut mit Vite, ohne Framework.
 - **Backend:** Eine Cloudflare Pages Function (`functions/api/[[path]].ts`) mit einer D1-Datenbank (SQLite).
-- **Offline:** Ein Service Worker hält die App-Hülle bereit, die Daten kommen immer frisch vom Server.
+- **Offline:** Ein Service Worker hält die App bereit, der zuletzt geladene Plan liegt auf dem Gerät (`localStorage`) und wird gelöscht, sobald der Zugangscode nicht mehr stimmt. Ohne Verbindung kann man den Plan lesen, aber nichts ändern.
+- **Gleichzeitige Änderungen:** Die App schickt mit, wer die Schicht zuletzt hatte (`expectedId`). Ist das überholt, speichert die API nichts und antwortet mit `409`.
 
 | Ordner | Inhalt |
 |---|---|
@@ -104,7 +105,7 @@ Alle Anfragen außer der Kalenderdatei brauchen den Header `X-Access-Code`.
 |---|---|---|
 | `GET` | `/api/ics/:datum/:slot` | Eine Schicht als Kalenderdatei (.ics), ohne Zugangscode, ohne Daten aus der Datenbank |
 | `GET` | `/api/state` | Personen, kommende Schichten, geschlossene Termine und Schulferien |
-| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId }`) oder freigeben (`{ personId: null }`) |
+| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId, expectedId }`) oder freigeben (`{ personId: null, expectedId }`) |
 | `PUT` / `DELETE` | `/api/closures/:datum` | Termin schließen (`{ reason }`) oder wieder öffnen |
 | `POST` | `/api/people` | Person anlegen (`{ name, color }`) |
 | `PATCH` | `/api/people/:id` | Name oder Farbe ändern |
