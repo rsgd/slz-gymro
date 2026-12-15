@@ -153,8 +153,9 @@
                     <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
                 </div>
                 <button class="btn btn--highlight" type="button" data-action="assign" data-slot="mine">
-                    Schicht selbst übernehmen
+                    Schicht übernehmen
                 </button>
+                <button class="btn" type="button" data-action="others" data-slot="others">Jemand anderen eintragen</button>
                 <p class="sheet__label" data-slot="label"></p>
                 <div class="sheet__chips" data-slot="chips"></div>
                 <button class="btn" type="button" data-action="close">Abbrechen</button>
@@ -190,7 +191,7 @@
                     <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
                 </div>
                 <label class="visually-hidden" for="sheet-reason">Grund</label>
-                <input class="field" id="sheet-reason" name="reason" autocomplete="off" maxlength="80" placeholder="Grund, z. B. Schulfest">
+                <input class="field" id="sheet-reason" name="reason" autocomplete="off" maxlength="80" placeholder="Grund, z. B. schulfrei">
                 <button class="btn sheet__actions" type="submit">Termin schließen</button>
                 <button class="btn" type="button" data-action="close">Abbrechen</button>
             </form>

@@ -36,4 +36,10 @@
         color: var(--text-primary);
         background-color: var(--bg-element);
     }
+
+    // "Meine Schichten" in the person's tag color, `--_tag-color` is set from JS
+    &.is-tag {
+        color: var(--text-on-tag);
+        background-color: var(--_tag-color);
+    }
 }

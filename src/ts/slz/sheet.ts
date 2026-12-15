@@ -297,18 +297,29 @@ export default class Sheet {
         const me = this.store.me;
         const fragment = cloneTemplate('tpl-sheet-shift-open');
         fill(fragment, 'title', this.shiftTitle());
-        fill(fragment, 'label', me ? 'Jemand anderen eintragen' : 'Wer übernimmt?');
-        fill(fragment, 'chips', this.chips('assign', me?.id));
 
         const mine = slot(fragment, 'mine');
         if (mine && me) {
             mine.dataset.personId = me.id;
             mine.style.setProperty('--_highlight', `var(--tag-${me.color})`);
-        } else if (mine) {
-            mine.hidden = true;
+            // The other people only appear on demand, see showOthers()
+            fill(fragment, 'label', null);
+            fill(fragment, 'chips', null);
+            const others = slot(fragment, 'others');
+            if (others) others.hidden = this.store.people.length < 2;
+        } else {
+            if (mine) mine.hidden = true;
+            this.showOthers(fragment, 'Wer übernimmt?');
         }
 
         return fragment;
+    }
+
+    /** Replaces the button "Jemand anderen eintragen" with the people to choose from */
+    protected showOthers(root: ParentNode, label: string): void {
+        fill(root, 'others', null);
+        fill(root, 'label', label);
+        fill(root, 'chips', this.chips('assign', this.store.me?.id));
     }
 
     protected buildChange(): DocumentFragment {
@@ -406,6 +417,11 @@ export default class Sheet {
                 }
                 break;
             }
+            case 'others':
+                if (!this.dialog) break;
+                this.showOthers(this.dialog, 'Jemand anderen eintragen');
+                this.dialog.focus(); // the focused button is gone
+                break;
             case 'change':
                 this.open('change');
                 break;
