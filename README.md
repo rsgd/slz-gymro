@@ -10,7 +10,7 @@ Die App läuft im Browser und lässt sich wie eine App auf dem Handy installiere
 - **Eintragen:** Freie Schicht antippen und selbst übernehmen oder jemand anderen eintragen. Eine kleine Konfetti-Animation bestätigt das.
 - **Ändern:** Besetzte Schicht antippen, um die Person zu wechseln oder die Schicht wieder freizugeben.
 - **Kalender:** In der eigenen Schicht trägt „Zum Kalender hinzufügen“ den Termin in den Kalender ein (Apple, Google, Outlook). Der Eintrag ist eine Kopie: Wer die Schicht später abgibt, löscht ihn selbst.
-- **Termine schließen:** Über `···` an einem Termin lässt er sich mit Grund schließen (z. B. Schulfest) und später wieder öffnen.
+- **Termine schließen:** Über `···` an einem Termin lässt er sich mit Grund schließen (z. B. schulfrei) und später wieder öffnen.
 - **Filter:** Unten wählt man zwischen allen Schichten, den eigenen und den offenen. „Meine“ und „Offen“ zeigen eine kompakte Liste.
 - **Personen:** Jede Person hat eine eigene Farbe, keine Farbe ist doppelt vergeben (16 Farben). Personen lassen sich anlegen und bearbeiten. Entfernen braucht ein zusätzliches Admin-Passwort.
 - **„Wer bin ich?“:** Jedes Gerät merkt sich, wer es benutzt. Oben steht dann eine Begrüßung mit Namen, bei jedem Besuch in einer anderen Sprache.

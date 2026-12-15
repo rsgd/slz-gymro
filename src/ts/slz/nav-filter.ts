@@ -5,6 +5,8 @@ import type { Filter } from '@ts/slz/types';
 /**
  * NavFilter - Floating filter at the bottom (Alle / Meine / Offen)
  *
+ * The active "Meine Schichten" looks like the person's own tag.
+ *
  * DOM Hooks:
  * - `.js-nav-filter` - container with `[data-filter]` buttons
  */
@@ -14,6 +16,10 @@ export default class NavFilter {
     protected ui = {
         container: '.js-nav-filter',
         item: '[data-filter]',
+    };
+
+    protected config = {
+        tagClass: 'is-tag',
     };
 
     protected store = Store.getInstance();
@@ -51,6 +57,11 @@ export default class NavFilter {
         for (const item of this.items) {
             const active = item.dataset.filter === this.store.filter;
             item.setAttribute('aria-pressed', String(active));
+
+            const color = active && item.dataset.filter === 'mine' ? this.store.me?.color : null;
+            item.classList.toggle(this.config.tagClass, Boolean(color));
+            if (color) item.style.setProperty('--_tag-color', `var(--tag-${color})`);
+
             item.textContent = (active ? item.dataset.labelActive : item.dataset.label) ?? '';
         }
     }

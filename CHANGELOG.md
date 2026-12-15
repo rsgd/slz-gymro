@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 – 2026-12-15
+
+- Filter unten: „Meine Schichten“ erscheint in der eigenen Farbe, wie das Namens-Tag
+- Freie Schicht: zuerst nur „Schicht übernehmen“ und „Jemand anderen eintragen“, die Namen erscheinen erst nach dem Antippen
+- Termin schließen: Beispiel im Eingabefeld heißt „schulfrei“
+
 ## 0.9.0 – 2026-12-15
 
 - Der Plan lässt sich offline lesen: Der zuletzt geladene Stand liegt auf dem Gerät und erscheint sofort beim Öffnen, danach wird er aktualisiert
