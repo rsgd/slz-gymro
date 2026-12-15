@@ -135,7 +135,7 @@
                 </div>
                 <label class="visually-hidden" for="sheet-code">Zugangscode</label>
                 <input class="field" id="sheet-code" name="code" type="password" autocomplete="current-password" placeholder="Code" required>
-                <p class="sheet__error" data-slot="error"></p>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Weiter</button>
             </form>
         </template>
@@ -227,6 +227,7 @@
                 <label class="sheet__label" for="sheet-name">Person hinzufügen</label>
                 <input class="field" id="sheet-name" name="name" autocomplete="off" maxlength="40" placeholder="Name">
                 <div class="swatches" data-slot="swatches"></div>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Hinzufügen</button>
                 <button class="btn" type="button" data-action="close">Fertig</button>
             </form>
@@ -241,6 +242,7 @@
                 <label class="visually-hidden" for="sheet-edit-name">Name</label>
                 <input class="field" id="sheet-edit-name" name="name" autocomplete="off" maxlength="40" required>
                 <div class="swatches" data-slot="swatches"></div>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Speichern</button>
                 <button class="btn" type="button" data-action="remove">Entfernen</button>
                 <button class="btn" type="button" data-action="people">Abbrechen</button>
@@ -255,7 +257,7 @@
                 </div>
                 <label class="visually-hidden" for="sheet-password">Passwort</label>
                 <input class="field" id="sheet-password" name="password" type="password" autocomplete="off" placeholder="Passwort" required>
-                <p class="sheet__error" data-slot="error"></p>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Entfernen</button>
                 <button class="btn" type="button" data-action="edit-person">Abbrechen</button>
             </form>

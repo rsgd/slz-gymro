@@ -1,5 +1,12 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Toast so breit wie die Spalte und in denselben Farben wie der Filter unten, in Light und Dark Mode
+- Erinnerung, den Termin auch im Kalender zu löschen, entfällt
+- Ohne Verbindung erscheint eine deutsche Meldung statt der technischen des Browsers
+- Fehler beim Hinzufügen, Bearbeiten und Entfernen von Personen stehen direkt in der Karte, nicht als Toast dahinter
+
 ## 0.8.0 – 2026-12-13
 
 - „Zum Kalender hinzufügen“ in der Karte der eigenen Schicht: auf iPhone/Mac öffnet sich der Kalender-Dialog, auf Android Google Kalender mit vorausgefülltem Termin, sonst wird eine .ics-Datei geladen

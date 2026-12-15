@@ -114,9 +114,24 @@ export default class Store {
     /**
      * Runs an API call and applies the returned state
      * Handles 401 (code), shows other errors as toast.
-     * 403 is rethrown so the caller can show it inline.
      */
-    public async run(
+    public async run(method: string, path: string, payload?: unknown): Promise<boolean> {
+        try {
+            return await this.submit(method, path, payload);
+        } catch (error) {
+            cError(error);
+            publish('toast.show', {
+                message: error instanceof Error ? error.message : 'Das hat nicht geklappt.',
+            });
+            return false;
+        }
+    }
+
+    /**
+     * Like run(), but throws errors other than 401,
+     * so an open sheet can show them inline (a toast would sit behind it)
+     */
+    public async submit(
         method: string,
         path: string,
         payload?: unknown,
@@ -131,13 +146,7 @@ export default class Store {
                 publish('store.unauthorized', { error: 'Der Code stimmt nicht mehr.' });
                 return false;
             }
-            if (error instanceof ApiError && error.status === 403) throw error;
-
-            cError(error);
-            publish('toast.show', {
-                message: error instanceof Error ? error.message : 'Das hat nicht geklappt.',
-            });
-            return false;
+            throw error;
         }
     }
 

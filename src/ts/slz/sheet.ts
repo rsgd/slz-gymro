@@ -6,6 +6,7 @@ import { createTag } from '@ts/slz/tag';
 import { markShiftIcon } from '@ts/slz/shift-icon';
 import { addToCalendar } from '@ts/slz/calendar-entry';
 import {
+    cError,
     cInfo,
     cloneTemplate,
     fill,
@@ -375,8 +376,6 @@ export default class Sheet {
     protected buildRemove(): DocumentFragment {
         const fragment = cloneTemplate('tpl-sheet-remove');
         fill(fragment, 'badge', this.badge(this.store.person(this.context.personId)));
-        fill(fragment, 'error', this.context.error ?? null);
-        this.context.error = undefined;
         return fragment;
     }
 
@@ -396,9 +395,7 @@ export default class Sheet {
                 break;
             case 'assign': {
                 this.close();
-                const wasMine = this.isMine(date, index);
                 const ok = await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
-                if (ok && wasMine && personId !== this.store.me?.id) this.remindCalendar();
                 const person = this.store.person(personId);
                 if (ok && person && date !== undefined && index !== undefined) {
                     publish('shift.assigned', { date, slot: index, color: person.color });
@@ -410,16 +407,12 @@ export default class Sheet {
                 break;
             case 'free': {
                 this.close();
-                const wasMine = this.isMine(date, index);
                 const freedId =
                     date !== undefined && index !== undefined
                         ? this.store.shiftAt(date, index)?.personId
                         : null;
                 if (freedId) publish('shift.freeing', { date, slot: index, personId: freedId });
-                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, {
-                    personId: null,
-                });
-                if (ok && wasMine) this.remindCalendar();
+                await this.store.run('PUT', `shifts/${date}/${index}`, { personId: null });
                 break;
             }
             case 'reopen':
@@ -443,19 +436,6 @@ export default class Sheet {
                 this.pickColor(button);
                 break;
         }
-    }
-
-    protected isMine(date?: string, index?: number): boolean {
-        const me = this.store.me;
-        if (!me || date === undefined || index === undefined) return false;
-        return this.store.shiftAt(date, index)?.personId === me.id;
-    }
-
-    /** A calendar entry is a copy, so remind people to delete it */
-    protected remindCalendar(): void {
-        publish('toast.show', {
-            message: 'Steht die Schicht in deinem Kalender? Dort bitte auch löschen.',
-        });
     }
 
     protected pickColor(button: HTMLButtonElement): void {
@@ -484,14 +464,7 @@ export default class Sheet {
                 await this.submitAddPerson(value('name'));
                 break;
             case 'save-person':
-                if (
-                    await this.store.run('PATCH', `people/${this.context.personId}`, {
-                        name: value('name'),
-                        color: this.color,
-                    })
-                ) {
-                    this.open('people');
-                }
+                await this.submitSavePerson(value('name'));
                 break;
             case 'remove-person':
                 await this.submitRemove(value('password'));
@@ -523,7 +496,7 @@ export default class Sheet {
             return;
         }
 
-        if (await this.store.run('POST', 'people', { name, color: this.color })) {
+        if (await this.submitInline('POST', 'people', { name, color: this.color })) {
             if (!this.store.me) {
                 const person = this.store.people.find((p) => p.name === name);
                 if (person) this.store.setMe(person.id);
@@ -532,21 +505,42 @@ export default class Sheet {
         }
     }
 
+    protected async submitSavePerson(name: string): Promise<void> {
+        const ok = await this.submitInline('PATCH', `people/${this.context.personId}`, {
+            name,
+            color: this.color,
+        });
+        if (ok) this.open('people');
+    }
+
     protected async submitRemove(password: string): Promise<void> {
+        const ok = await this.submitInline('DELETE', `people/${this.context.personId}`, undefined, {
+            'x-admin-password': password,
+        });
+        if (ok) this.open('people');
+    }
+
+    /** Runs an API call and shows errors in the open sheet, the input stays as it is */
+    protected async submitInline(
+        method: string,
+        path: string,
+        payload?: unknown,
+        headers?: Record<string, string>,
+    ): Promise<boolean> {
+        const dialog = this.dialog;
+        if (!dialog) return false;
+
+        fill(dialog, 'error', null);
         try {
-            const ok = await this.store.run(
-                'DELETE',
-                `people/${this.context.personId}`,
-                undefined,
-                {
-                    'x-admin-password': password,
-                },
-            );
-            if (ok) this.open('people');
+            return await this.store.submit(method, path, payload, headers);
         } catch (error) {
-            this.open('remove', {
-                error: error instanceof Error ? error.message : 'Passwort stimmt nicht.',
-            });
+            cError(error);
+            fill(
+                dialog,
+                'error',
+                error instanceof Error ? error.message : 'Das hat nicht geklappt.',
+            );
+            return false;
         }
     }
 }
