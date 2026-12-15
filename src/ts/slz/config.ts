@@ -41,6 +41,7 @@ export const config = {
     storageKeys: {
         code: 'slz-code',
         me: 'slz-me',
+        schedule: 'slz-schedule', // last known schedule, for offline use
     },
 } as const;
 

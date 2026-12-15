@@ -1,7 +1,12 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.9.0 – 2026-12-15
 
+- Der Plan lässt sich offline lesen: Der zuletzt geladene Stand liegt auf dem Gerät und erscheint sofort beim Öffnen, danach wird er aktualisiert
+- Ohne Verbindung steht unter dem Kopf „Offline · Stand 14:32“; ist sie wieder da, lädt der Plan von selbst neu
+- Stimmt der Zugangscode nicht mehr, wird der gespeicherte Plan vom Gerät gelöscht
+- Schichten werden nicht mehr gegenseitig überschrieben: War jemand schneller, erscheint z. B. „Die Schicht hat inzwischen Eva übernommen.“ und der Plan lädt neu
+- Schrift Inter liegt in der App statt bei Google Fonts
 - Toast so breit wie die Spalte und in denselben Farben wie der Filter unten, in Light und Dark Mode
 - Erinnerung, den Termin auch im Kalender zu löschen, entfällt
 - Ohne Verbindung erscheint eine deutsche Meldung statt der technischen des Browsers

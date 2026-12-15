@@ -85,7 +85,8 @@ Die App läuft dann auf <http://localhost:5173>. Den fertigen Build zeigt `npm r
 
 - **Frontend:** HTML, TypeScript und SCSS, gebaut mit Vite, ohne Framework.
 - **Backend:** Eine Cloudflare Pages Function (`functions/api/[[path]].ts`) mit einer D1-Datenbank (SQLite).
-- **Offline:** Ein Service Worker hält die App-Hülle bereit, die Daten kommen immer frisch vom Server.
+- **Offline:** Ein Service Worker hält die App bereit, der zuletzt geladene Plan liegt auf dem Gerät (`localStorage`) und wird gelöscht, sobald der Zugangscode nicht mehr stimmt. Ohne Verbindung kann man den Plan lesen, aber nichts ändern.
+- **Gleichzeitige Änderungen:** Die App schickt mit, wer die Schicht zuletzt hatte (`expectedId`). Ist das überholt, speichert die API nichts und antwortet mit `409`.
 
 | Ordner | Inhalt |
 |---|---|
@@ -104,7 +105,7 @@ Alle Anfragen außer der Kalenderdatei brauchen den Header `X-Access-Code`.
 |---|---|---|
 | `GET` | `/api/ics/:datum/:slot` | Eine Schicht als Kalenderdatei (.ics), ohne Zugangscode, ohne Daten aus der Datenbank |
 | `GET` | `/api/state` | Personen, kommende Schichten, geschlossene Termine und Schulferien |
-| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId }`) oder freigeben (`{ personId: null }`) |
+| `PUT` | `/api/shifts/:datum/:slot` | Schicht besetzen (`{ personId, expectedId }`) oder freigeben (`{ personId: null, expectedId }`) |
 | `PUT` / `DELETE` | `/api/closures/:datum` | Termin schließen (`{ reason }`) oder wieder öffnen |
 | `POST` | `/api/people` | Person anlegen (`{ name, color }`) |
 | `PATCH` | `/api/people/:id` | Name oder Farbe ändern |

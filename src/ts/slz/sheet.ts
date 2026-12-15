@@ -143,6 +143,7 @@ export default class Sheet {
         this.current = name;
         this.context = { ...this.context, ...context };
         this.locked = name === 'code';
+        if (name === 'shift') this.context.expectedId = this.personIdAt();
 
         dialog.classList.remove(this.config.closingClass);
         dialog.replaceChildren(this.build(name));
@@ -382,7 +383,7 @@ export default class Sheet {
     /* Actions */
 
     protected async handleAction(button: HTMLButtonElement): Promise<void> {
-        const { date, slot: index } = this.context;
+        const { date, slot: index, expectedId } = this.context;
         const personId = button.dataset.personId;
 
         switch (button.dataset.action) {
@@ -395,7 +396,10 @@ export default class Sheet {
                 break;
             case 'assign': {
                 this.close();
-                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, { personId });
+                const ok = await this.store.run('PUT', `shifts/${date}/${index}`, {
+                    personId,
+                    expectedId,
+                });
                 const person = this.store.person(personId);
                 if (ok && person && date !== undefined && index !== undefined) {
                     publish('shift.assigned', { date, slot: index, color: person.color });
@@ -407,12 +411,13 @@ export default class Sheet {
                 break;
             case 'free': {
                 this.close();
-                const freedId =
-                    date !== undefined && index !== undefined
-                        ? this.store.shiftAt(date, index)?.personId
-                        : null;
-                if (freedId) publish('shift.freeing', { date, slot: index, personId: freedId });
-                await this.store.run('PUT', `shifts/${date}/${index}`, { personId: null });
+                if (expectedId) {
+                    publish('shift.freeing', { date, slot: index, personId: expectedId });
+                }
+                await this.store.run('PUT', `shifts/${date}/${index}`, {
+                    personId: null,
+                    expectedId,
+                });
                 break;
             }
             case 'reopen':
@@ -436,6 +441,12 @@ export default class Sheet {
                 this.pickColor(button);
                 break;
         }
+    }
+
+    protected personIdAt(): string | null {
+        const { date, slot: index } = this.context;
+        if (date === undefined || index === undefined) return null;
+        return this.store.shiftAt(date, index)?.personId ?? null;
     }
 
     protected pickColor(button: HTMLButtonElement): void {

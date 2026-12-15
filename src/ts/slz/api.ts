@@ -23,6 +23,7 @@ export default class Api {
 
     protected config = {
         base: '/api/',
+        readTimeout: 10000, // a dead connection counts as offline
         fallbackError: 'Das hat nicht geklappt.',
         networkError: 'Keine Verbindung. Bitte versuch es noch mal.',
     };
@@ -63,13 +64,19 @@ export default class Api {
             throw new ApiError(response.status, body.error ?? this.config.fallbackError);
         }
 
+        // Not our API, e.g. the login page of a public wifi
+        if (!body.people) throw new ApiError(0, this.config.networkError);
+
         return body as ScheduleData;
     }
 
     /** The browser's own network errors are technical and in English */
     protected async send(path: string, init: RequestInit): Promise<Response> {
         try {
-            return await fetch(this.config.base + path, init);
+            // Only reads: an aborted write may have been saved already
+            const signal =
+                init.method === 'GET' ? AbortSignal.timeout?.(this.config.readTimeout) : undefined;
+            return await fetch(this.config.base + path, { ...init, signal });
         } catch {
             throw new ApiError(0, this.config.networkError);
         }

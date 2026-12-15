@@ -6,6 +6,7 @@ import Schedule from '@ts/slz/schedule';
 import Sheet from '@ts/slz/sheet';
 import Who from '@ts/slz/who';
 import NavFilter from '@ts/slz/nav-filter';
+import Status from '@ts/slz/status';
 import Toast from '@ts/slz/toast';
 import Confetti from '@ts/slz/confetti';
 
@@ -15,6 +16,7 @@ onReady(() => {
     Sheet.getInstance();
     Schedule.getInstance();
     Who.getInstance();
+    Status.getInstance();
     NavFilter.getInstance();
     Confetti.getInstance();
 

@@ -163,9 +163,20 @@ async function state(db: D1Database): Promise<Response> {
     });
 }
 
+/**
+ * Assigns or frees a shift
+ *
+ * `expectedId` is who had the shift on the sender's screen (null = free). If that is
+ * outdated, nothing is saved. The check is part of the INSERT, so two people
+ * saving at the same moment can't overwrite each other.
+ * Without `expectedId` (app versions before 0.9.0) the last one wins.
+ */
 async function putShift(db: D1Database, request: Request, date: string, slot: number) {
-    const { personId = null } = await readBody(request);
+    const { personId = null, expectedId } = await readBody(request);
     if (personId !== null && typeof personId !== 'string') return fail(400, 'Ungültige Person.');
+    if (expectedId !== undefined && expectedId !== null && typeof expectedId !== 'string') {
+        return fail(400, 'Ungültige Person.');
+    }
 
     if (personId !== null) {
         const person = await db
@@ -175,16 +186,63 @@ async function putShift(db: D1Database, request: Request, date: string, slot: nu
         if (!person) return fail(404, 'Person nicht gefunden.');
     }
 
-    await db
+    // ?6 = expected person, ?7 = 1 skips the check
+    const result = await db
         .prepare(
-            `INSERT INTO shifts (grp, date, slot, person_id, freed) VALUES (?1, ?2, ?3, ?4, ?5)
+            `INSERT INTO shifts (grp, date, slot, person_id, freed)
+             SELECT ?1, ?2, ?3, ?4, ?5
+             WHERE NOT EXISTS (SELECT 1 FROM closures WHERE grp = ?1 AND date = ?2)
+               AND (?7 = 1 OR ?6 IS (
+                   SELECT person_id FROM shifts WHERE grp = ?1 AND date = ?2 AND slot = ?3
+               ))
              ON CONFLICT (grp, date, slot)
              DO UPDATE SET person_id = ?4, freed = ?5, updated_at = datetime('now')`,
         )
-        .bind(GROUP, date, slot, personId, personId === null ? 1 : 0)
+        .bind(
+            GROUP,
+            date,
+            slot,
+            personId,
+            personId === null ? 1 : 0,
+            expectedId ?? null,
+            expectedId === undefined ? 1 : 0,
+        )
         .run();
 
+    if (!result.meta.changes) {
+        const conflict = await shiftConflict(db, date, slot, personId);
+        if (conflict) return fail(409, conflict);
+    }
+
     return state(db);
+}
+
+/** Why a shift was not saved; null if it already is the way the sender wants it */
+async function shiftConflict(
+    db: D1Database,
+    date: string,
+    slot: number,
+    personId: string | null,
+): Promise<string | null> {
+    const closure = await db
+        .prepare('SELECT 1 FROM closures WHERE grp = ? AND date = ?')
+        .bind(GROUP, date)
+        .first();
+    if (closure) return 'Der Termin ist inzwischen geschlossen.';
+
+    const current = await db
+        .prepare(
+            `SELECT people.id, people.name FROM shifts
+             JOIN people ON people.id = shifts.person_id
+             WHERE shifts.grp = ? AND shifts.date = ? AND shifts.slot = ?`,
+        )
+        .bind(GROUP, date, slot)
+        .first<{ id: string; name: string }>();
+
+    if ((current?.id ?? null) === personId) return null;
+    return current
+        ? `Die Schicht hat inzwischen ${current.name} übernommen.`
+        : 'Die Schicht ist inzwischen wieder frei.';
 }
 
 async function putClosure(db: D1Database, request: Request, date: string) {
@@ -352,7 +410,7 @@ export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, para
         // GET /api/state
         if (resource === 'state' && method === 'GET') return await state(db);
 
-        // PUT /api/shifts/:date/:slot  { personId: string | null }
+        // PUT /api/shifts/:date/:slot  { personId: string | null, expectedId?: string | null }
         if (resource === 'shifts' && method === 'PUT') {
             const slot = Number(b);
             if (!DATE.test(a) || !Number.isInteger(slot) || slot < 0 || slot >= SLOTS) {

@@ -30,6 +30,15 @@ export interface ScheduleData {
     ferien?: Ferien[];
 }
 
+/** Last known schedule on this device */
+export interface SavedSchedule {
+    savedAt: number;
+    data: ScheduleData;
+}
+
+/** ok = up to date, offline = no connection, stale = the server answered with an error */
+export type Connection = 'ok' | 'offline' | 'stale';
+
 export type Filter = 'all' | 'mine' | 'open';
 
 export type SheetName = 'code' | 'shift' | 'change' | 'day' | 'who' | 'people' | 'edit' | 'remove';
@@ -38,6 +47,8 @@ export interface SheetContext {
     date?: string;
     slot?: number;
     personId?: string;
+    /** Who had the shift when the sheet was opened, the API refuses the change if that is outdated */
+    expectedId?: string | null;
     error?: string;
 }
 
