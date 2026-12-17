@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2 – 2026-12-17
+
+- „Meine Schichten“: Jede eigene Schicht trägt rechts einen Kreis in der eigenen Farbe
+- Filter unten: Beim Wechsel blendet die neue Liste sanft ein und zieht sich leicht nach oben (aus bei „Bewegung reduzieren“)
+- „Wer bist du?“ direkt nach dem Zugangscode: „Überspringen“ statt „Abbrechen“, ohne „Personen verwalten“ (außer es gibt noch keine Personen)
+- Begrüßung wechselt auch, wenn die App länger als eine Stunde im Hintergrund war, und nie zweimal hintereinander dieselbe
+- Weniger Begrüßungen: Hi, Grüezi, Bonjour, Merhaba, Salam, Shalom, Jambo, Aloha und Namaste entfallen
+
 ## 0.9.1 – 2026-12-15
 
 - Filter unten: „Meine Schichten“ erscheint in der eigenen Farbe, wie das Namens-Tag

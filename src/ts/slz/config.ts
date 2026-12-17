@@ -17,30 +17,23 @@ export const config = {
     // Greeting in the header, one picked at random per visit: short, well known, works with a name
     greetings: [
         'Hallo',
-        'Hi',
         'Hey',
         'Moin',
         'Servus',
-        'Grüezi',
         'Salut',
         'Ciao',
         'Hola',
         'Olá',
-        'Bonjour',
         'Hej',
         'Hoi',
         'Ahoj',
-        'Merhaba',
-        'Salam',
-        'Shalom',
-        'Jambo',
-        'Aloha',
-        'Namaste',
     ],
+    greetingPause: 60 * 60 * 1000, // away for this long (ms) counts as a new visit
 
     storageKeys: {
         code: 'slz-code',
         me: 'slz-me',
+        greeting: 'slz-greeting', // last greeting, so the next visit gets another one
         schedule: 'slz-schedule', // last known schedule, for offline use
     },
 } as const;

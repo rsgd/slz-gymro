@@ -1,9 +1,11 @@
 import Store from '@ts/slz/store';
 import { config } from '@ts/slz/config';
+import { storage } from '@ts/humans/storage';
 import { publish, subscribe } from '@ts/humans/helper';
 
 /**
  * Who - Greeting in the header ("Moin Eva ···"), a random greeting per visit
+ * Coming back to the app after a longer break counts as a new visit.
  * Opens the "Wer bist du?" sheet.
  *
  * DOM Hooks:
@@ -20,7 +22,8 @@ export default class Who {
 
     protected store = Store.getInstance();
     protected label: HTMLElement | null = null;
-    protected greeting = config.greetings[Math.floor(Math.random() * config.greetings.length)];
+    protected greeting = this.pickGreeting();
+    protected hiddenAt: number | null = null;
 
     protected constructor() {
         this.init();
@@ -40,8 +43,34 @@ export default class Who {
             if (this.store.isLoaded) publish('sheet.requested', { name: 'who' });
         });
 
+        document.addEventListener('visibilitychange', () => this.handleVisibility());
+
         subscribe('store.updated', () => this.render());
         this.render();
+    }
+
+    /** An installed app often stays in memory for days, so a page load alone is not enough */
+    protected handleVisibility(): void {
+        if (document.hidden) {
+            this.hiddenAt = Date.now();
+            return;
+        }
+
+        const away = this.hiddenAt === null ? 0 : Date.now() - this.hiddenAt;
+        this.hiddenAt = null;
+        if (away < config.greetingPause) return;
+
+        this.greeting = this.pickGreeting();
+        this.render();
+    }
+
+    /** Random greeting, never the same twice in a row */
+    protected pickGreeting(): string {
+        const last = storage.get(config.storageKeys.greeting);
+        const options = config.greetings.filter((greeting) => greeting !== last);
+        const greeting = options[Math.floor(Math.random() * options.length)] ?? config.greetings[0];
+        storage.set(config.storageKeys.greeting, greeting);
+        return greeting;
     }
 
     protected render(): void {

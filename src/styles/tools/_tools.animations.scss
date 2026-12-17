@@ -20,6 +20,13 @@
     }
 }
 
+@keyframes rise-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
 @keyframes fade-out {
     to {
         opacity: 0;

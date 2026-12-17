@@ -95,6 +95,7 @@
                     <span class="list-row__secondary list-row__name" data-slot="name"></span>
                     <span class="list-row__secondary" data-slot="time"></span>
                 </span>
+                <span class="list-row__dot" data-slot="dot" aria-hidden="true" hidden></span>
                 <span class="list-row__action" data-slot="action">Eintragen</span>
             </button>
         </template>
@@ -214,8 +215,8 @@
                 </div>
                 <div class="sheet__chips" data-slot="chips"></div>
                 <p class="sheet__label" data-slot="empty">Noch keine Personen angelegt.</p>
-                <button class="btn" type="button" data-action="people">Personen verwalten</button>
-                <button class="btn" type="button" data-action="close">Abbrechen</button>
+                <button class="btn" type="button" data-action="people" data-slot="people">Personen verwalten</button>
+                <button class="btn" type="button" data-action="close" data-slot="close">Abbrechen</button>
             </div>
         </template>
 
