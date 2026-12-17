@@ -50,6 +50,8 @@ export interface SheetContext {
     /** Who had the shift when the sheet was opened, the API refuses the change if that is outdated */
     expectedId?: string | null;
     error?: string;
+    /** Sheet "Wer bist du?" right after entering the access code */
+    firstVisit?: boolean;
 }
 
 export interface SheetRequest {

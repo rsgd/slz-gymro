@@ -3,7 +3,7 @@ import { config, MONTHS } from '@ts/slz/config';
 import { dayLabel, offReason, upcomingDates } from '@ts/slz/calendar';
 import { createTag } from '@ts/slz/tag';
 import { markShiftIcon } from '@ts/slz/shift-icon';
-import type { ShiftFreeing } from '@ts/slz/types';
+import type { Filter, ShiftFreeing } from '@ts/slz/types';
 import {
     cloneTemplate,
     fill,
@@ -28,6 +28,7 @@ export default class Schedule {
     static #instance: Schedule;
 
     protected freeing: (ShiftFreeing & { at: number }) | null = null;
+    protected renderedFilter: Filter | null = null;
 
     protected ui = {
         container: '.js-schedule',
@@ -39,6 +40,7 @@ export default class Schedule {
         offClass: 'day--off',
         takenClass: 'is-taken',
         compactClass: 'schedule--compact',
+        enteringClass: 'is-entering',
         continuedClass: 'list-row--continued',
     };
 
@@ -132,6 +134,12 @@ export default class Schedule {
         const fragment = document.createDocumentFragment();
         this.container.classList.toggle(this.config.compactClass, this.isCompact);
 
+        // Only a filter change animates the list, not the first load or updated data
+        const { filter } = this.store;
+        const changed = this.renderedFilter !== null && this.renderedFilter !== filter;
+        this.container.classList.toggle(this.config.enteringClass, changed);
+        this.renderedFilter = filter;
+
         for (const month of months) {
             const all = dates.filter((d) => d.startsWith(month));
             const visible = all.filter((d) => this.isVisible(d));
@@ -221,6 +229,13 @@ export default class Schedule {
         fill(element, 'name', name);
         markShiftIcon(element, index);
         fill(element, 'time', config.shiftTimes[index] ?? null);
+
+        // Own shifts carry a dot in the person's color
+        const dot = slot(element, 'dot');
+        if (dot && me && mine) {
+            dot.hidden = false;
+            dot.style.setProperty('--_tag-color', `var(--tag-${me.color})`);
+        }
 
         const action = slot(element, 'action');
         if (action && mine) {

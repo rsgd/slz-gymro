@@ -13,7 +13,7 @@ Die App läuft im Browser und lässt sich wie eine App auf dem Handy installiere
 - **Termine schließen:** Über `···` an einem Termin lässt er sich mit Grund schließen (z. B. schulfrei) und später wieder öffnen.
 - **Filter:** Unten wählt man zwischen allen Schichten, den eigenen und den offenen. „Meine“ und „Offen“ zeigen eine kompakte Liste.
 - **Personen:** Jede Person hat eine eigene Farbe, keine Farbe ist doppelt vergeben (16 Farben). Personen lassen sich anlegen und bearbeiten. Entfernen braucht ein zusätzliches Admin-Passwort.
-- **„Wer bin ich?“:** Jedes Gerät merkt sich, wer es benutzt. Oben steht dann eine Begrüßung mit Namen, bei jedem Besuch in einer anderen Sprache.
+- **„Wer bin ich?“:** Jedes Gerät merkt sich, wer es benutzt. Oben steht dann eine Begrüßung mit Namen, bei jedem Besuch eine andere (auch wenn die App länger als eine Stunde im Hintergrund war).
 - **Feiertage und Ferien:** Werden automatisch ausgegraut, siehe unten.
 - **App und Dark Mode:** Im Browser „Zum Home-Bildschirm hinzufügen“ installiert die App. Hell und dunkel folgen der Einstellung des Geräts.
 

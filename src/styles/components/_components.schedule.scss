@@ -155,6 +155,11 @@
 }
 
 @include animate() {
+    // Filter changed: the new list fades in and rises a little, see render() in schedule.ts
+    .schedule.is-entering > * {
+        animation: rise-in 0.25s ease-out backwards;
+    }
+
     .shift__ghost {
         animation: tag-out 0.3s ease forwards;
     }
@@ -222,6 +227,15 @@
     align-items: center;
     gap: var(--space-100);
     min-inline-size: 0;
+}
+
+// Own shift: dot in the person's color, same size as the shift icon
+.list-row__dot {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: 50%;
+    background-color: var(--_tag-color, var(--tag-1));
 }
 
 .shift__time,

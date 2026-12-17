@@ -346,6 +346,13 @@ export default class Sheet {
         const hasPeople = this.store.people.length > 0;
         fill(fragment, 'chips', hasPeople ? this.chips('choose-me') : null);
         fill(fragment, 'empty', hasPeople ? null : 'Noch keine Personen angelegt.');
+
+        if (this.context.firstVisit) {
+            // Managing people stays available via the header, only an empty list needs it right away
+            if (hasPeople) fill(fragment, 'people', null);
+            fill(fragment, 'close', 'Überspringen');
+        }
+        this.context.firstVisit = undefined;
         return fragment;
     }
 
@@ -505,7 +512,9 @@ export default class Sheet {
         try {
             await this.store.login(code);
             this.close(true);
-            if (!this.store.me) publish('sheet.requested', { name: 'who' });
+            if (!this.store.me) {
+                publish('sheet.requested', { name: 'who', context: { firstVisit: true } });
+            }
         } catch (error) {
             const message =
                 error instanceof ApiError && error.status === 401
