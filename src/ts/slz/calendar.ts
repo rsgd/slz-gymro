@@ -1,4 +1,4 @@
-import { config } from '@ts/slz/config';
+import { config, WEEKDAYS } from '@ts/slz/config';
 import type { Ferien } from '@ts/slz/types';
 
 /**
@@ -12,29 +12,28 @@ export function toIso(date: Date): string {
 }
 
 /**
- * Formats an ISO date as "05.02."
+ * Formats an ISO date as "05.02.", with weekday "Fr 05.02."
  */
-export function dayLabel(iso: string): string {
+export function dayLabel(iso: string, withWeekday = false): string {
     const [, month, day] = iso.split('-');
-    return `${day}.${month}.`;
+    const label = `${day}.${month}.`;
+    return withWeekday ? `${WEEKDAYS[new Date(`${iso}T12:00:00`).getDay()]} ${label}` : label;
 }
 
 /**
- * Dates of the configured weekday from today until `monthsAhead` months later.
+ * Dates of the given weekdays (1 = Monday) from today until `monthsAhead` months later.
  * Past dates are not shown, but stay in the database.
  */
-export function upcomingDates(): string[] {
+export function upcomingDates(weekdays: number[]): string[] {
     const date = new Date();
     date.setHours(12, 0, 0, 0);
     const end = new Date(date);
     end.setMonth(end.getMonth() + config.monthsAhead);
 
-    while (date.getDay() !== config.weekday) date.setDate(date.getDate() + 1);
-
     const dates: string[] = [];
     while (date <= end) {
-        dates.push(toIso(date));
-        date.setDate(date.getDate() + 7);
+        if (weekdays.includes(date.getDay())) dates.push(toIso(date));
+        date.setDate(date.getDate() + 1);
     }
     return dates;
 }

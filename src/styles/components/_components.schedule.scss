@@ -93,7 +93,7 @@
     }
 
     .day__date {
-        flex: 0 0 3.25rem;
+        flex: 0 0 var(--_date-width);
     }
 
     .day__reason {
@@ -177,6 +177,15 @@
 
 /* Compact list (Meine / Offen) */
 
+// Date column: "05.02.", with several weekdays "Fr 05.02." (Figma: 52 / 76)
+.schedule {
+    --_date-width: 3.25rem;
+}
+
+.schedule--weekdays {
+    --_date-width: 4.75rem;
+}
+
 // One card per month, rows separated by inset hairlines
 .list {
     display: grid;
@@ -208,13 +217,13 @@
 
 .list-row__date {
     @include text-style("strong");
-    flex: 0 0 3.25rem; // [1]
+    flex: 0 0 var(--_date-width); // [1]
 }
 
 // Second shift of the same day: the date shows only once,
 // the hairline starts at the shift name
 .list-row + .list-row--continued::before {
-    inset-inline-start: calc(var(--space-225) + 3.25rem + var(--space-150));
+    inset-inline-start: calc(var(--space-225) + var(--_date-width) + var(--space-150));
 }
 
 .list-row--continued .list-row__date {

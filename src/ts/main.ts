@@ -25,8 +25,9 @@ onReady(() => {
     Store.getInstance()
         .load()
         .then((loaded) => {
-            if (loaded && !Store.getInstance().me) {
-                Sheet.getInstance().open('who');
+            // Not chosen yet who you are (or skipped): ask once
+            if (loaded && !Store.getInstance().hasChosen) {
+                Sheet.getInstance().open(Sheet.getInstance().signIn);
             }
         });
 });

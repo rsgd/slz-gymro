@@ -66,6 +66,14 @@
     background-color: var(--bg-element);
 }
 
+// "Admin" next to the tag, pushes the ··· to the end
+.person-row__role {
+    flex: 1;
+    padding-inline-end: var(--space-100);
+    color: var(--text-secondary);
+    text-align: end;
+}
+
 .person-row__edit {
     padding: var(--space-150) var(--space-100);
     border-radius: var(--radius-tag);

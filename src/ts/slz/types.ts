@@ -2,6 +2,27 @@ export interface Person {
     id: string;
     name: string;
     color: number;
+    /** Group key, see config.groups */
+    grp: string;
+    admin: boolean;
+}
+
+export interface Group {
+    key: string;
+    name: string;
+    title: string;
+    short: string;
+    /** 1 = Monday … 5 = Friday, null = Springer */
+    weekday: number | null;
+}
+
+/** One entry of the change log (admins only) */
+export interface LogEntry {
+    at: string;
+    grp: string;
+    actorId: string | null;
+    actorName: string;
+    text: string;
 }
 
 export interface Shift {
@@ -30,6 +51,8 @@ export interface ScheduleData {
     ferien?: Ferien[];
     /** Set on the test environment */
     stage?: string | null;
+    /** Logged in with the admin password */
+    admin?: boolean;
 }
 
 /** Last known schedule on this device */
@@ -43,7 +66,22 @@ export type Connection = 'ok' | 'offline' | 'stale';
 
 export type Filter = 'all' | 'mine' | 'open';
 
-export type SheetName = 'code' | 'shift' | 'change' | 'day' | 'who' | 'people' | 'edit' | 'remove';
+export type SheetName =
+    | 'code'
+    | 'group'
+    | 'who'
+    | 'admin-who'
+    | 'menu'
+    | 'profile'
+    | 'shift'
+    | 'change'
+    | 'day'
+    | 'people'
+    | 'add'
+    | 'edit'
+    | 'remove'
+    | 'log'
+    | 'privacy';
 
 export interface SheetContext {
     date?: string;
@@ -52,8 +90,8 @@ export interface SheetContext {
     /** Who had the shift when the sheet was opened, the API refuses the change if that is outdated */
     expectedId?: string | null;
     error?: string;
-    /** Sheet "Wer bist du?" right after entering the access code */
-    firstVisit?: boolean;
+    /** Group of the sheets "Wer bist du?", "Personen verwalten" and the change log ('' = all) */
+    group?: string;
 }
 
 export interface SheetRequest {

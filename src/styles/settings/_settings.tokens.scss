@@ -36,8 +36,8 @@ $colors-dark: (
     'shadow': rgb(0 0 0 / 40%),
 );
 
-// Tag colors: 1–8 Antwerp, 9–16 Luzern — identical in both modes, always black text
-// Each color belongs to one person only
+// Tag colors: 1–8 Antwerp, 9–16 Luzern, 17–24 muted (Figma tag-ruhig) — identical in both
+// modes, always black text. Within a group each color belongs to one person only
 $tag-colors: (
     1: #22d12e,
     2: #14b2f2,
@@ -55,6 +55,14 @@ $tag-colors: (
     14: #ffc2ee,
     15: #a6f5c4,
     16: #4c8dff,
+    17: #a9c4a0,
+    18: #9fbfcc,
+    19: #b4aed6,
+    20: #d6a8b8,
+    21: #dbb497,
+    22: #c9c08a,
+    23: #c2bcb0,
+    24: #d1a3a0,
 );
 
 // Minimum width of "Früh" / "Spät", so the times line up (Figma: 36)

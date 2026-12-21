@@ -22,8 +22,8 @@
 
 // Two rows of 8: Antwerp on top, Luzern below
 .swatches {
-    display: grid;
-    grid-template-columns: repeat(8, 1.75rem);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-100);
     padding-block: var(--space-150);
 }

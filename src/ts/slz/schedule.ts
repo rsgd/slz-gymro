@@ -19,6 +19,8 @@ import {
  *
  * "Alle" shows one card per day. "Meine" and "Offen" show a compact list:
  * one card per month, one row per shift with date and shift on one line.
+ * Showing several weekdays (Springer, overview), dates carry the weekday ("Fr 05.02.")
+ * and the compact list leaves out the times.
  *
  * DOM Hooks:
  * - `.js-schedule` - list container
@@ -42,6 +44,7 @@ export default class Schedule {
         compactClass: 'schedule--compact',
         enteringClass: 'is-entering',
         continuedClass: 'list-row--continued',
+        weekdaysClass: 'schedule--weekdays',
     };
 
     protected store = Store.getInstance();
@@ -129,10 +132,11 @@ export default class Schedule {
             return;
         }
 
-        const dates = upcomingDates();
+        const dates = upcomingDates(this.store.weekdays);
         const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
         const fragment = document.createDocumentFragment();
         this.container.classList.toggle(this.config.compactClass, this.isCompact);
+        this.container.classList.toggle(this.config.weekdaysClass, this.withWeekday);
 
         // Only a filter change animates the list, not the first load or updated data
         const { filter } = this.store;
@@ -152,6 +156,11 @@ export default class Schedule {
 
     protected get isCompact(): boolean {
         return this.store.filter !== 'all';
+    }
+
+    /** Several weekdays on screen: "Fr 05.02." instead of "05.02." */
+    protected get withWeekday(): boolean {
+        return this.store.weekdays.length > 1;
     }
 
     protected renderMonth(month: string, all: string[], visible: string[]): DocumentFragment {
@@ -225,10 +234,11 @@ export default class Schedule {
         element.dataset.date = date;
         element.dataset.slot = String(index);
 
-        fill(element, 'date', dayLabel(date));
+        fill(element, 'date', dayLabel(date, this.withWeekday));
         fill(element, 'name', name);
         markShiftIcon(element, index);
-        fill(element, 'time', config.shiftTimes[index] ?? null);
+        // With weekdays the row gets narrow: no times
+        fill(element, 'time', this.withWeekday ? null : (config.shiftTimes[index] ?? null));
 
         // Own shifts carry a dot in the person's color
         const dot = slot(element, 'dot');
@@ -255,7 +265,7 @@ export default class Schedule {
         const closed = this.store.closedReason(date);
         const holiday = closed ? null : offReason(date, this.store.ferien);
 
-        fill(element, 'date', dayLabel(date));
+        fill(element, 'date', dayLabel(date, this.withWeekday));
         if (head) {
             head.dataset.date = date;
             head.disabled = Boolean(holiday);

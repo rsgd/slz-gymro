@@ -25,7 +25,7 @@
             <p class="stage js-stage" hidden>Testumgebung · Einträge hier sind nicht echt</p>
 
             <header class="head">
-                <h1 class="head__title">SLZ Freitagsgruppe</h1>
+                <h1 class="head__title js-head-title">SLZ Schichtplan</h1>
                 <button class="head__who js-who" type="button">
                     <span class="js-who-label">Hallo</span>
                     <span class="dots" aria-hidden="true">···</span>
@@ -123,10 +123,19 @@
         <template id="tpl-person-row">
             <div class="person-row">
                 <span data-slot="tag"></span>
+                <span class="person-row__role" data-slot="role" hidden></span>
                 <button class="person-row__edit" type="button" data-action="edit-person" data-slot="edit">
                     <span class="dots" aria-hidden="true">···</span>
                 </button>
             </div>
+        </template>
+
+        <template id="tpl-button">
+            <button class="btn" type="button"></button>
+        </template>
+
+        <template id="tpl-choice">
+            <button class="choice" type="button" aria-pressed="false"></button>
         </template>
 
         <!-- Sheets -->
@@ -210,61 +219,149 @@
             </div>
         </template>
 
-        <template id="tpl-sheet-who">
+        <template id="tpl-sheet-group">
             <div class="sheet__body">
                 <div class="sheet__head">
-                    <h2 class="sheet__title" id="sheet-title">Wer bist du?</h2>
+                    <h2 class="sheet__title" id="sheet-title">In welcher Gruppe bist du?</h2>
                 </div>
-                <div class="sheet__chips" data-slot="chips"></div>
-                <p class="sheet__label" data-slot="empty">Noch keine Personen angelegt.</p>
-                <button class="btn" type="button" data-action="people" data-slot="people">Personen verwalten</button>
-                <button class="btn" type="button" data-action="close" data-slot="close">Abbrechen</button>
+                <div class="sheet__list" data-slot="groups"></div>
+                <p class="sheet__text" data-slot="empty" hidden></p>
+                <button class="btn sheet__actions" type="button" data-action="skip">Überspringen</button>
             </div>
         </template>
 
-        <template id="tpl-sheet-people">
-            <form class="sheet__body" data-form="add-person">
+        <template id="tpl-sheet-who">
+            <div class="sheet__body">
                 <div class="sheet__head">
-                    <h2 class="sheet__title" id="sheet-title">Personen verwalten</h2>
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title">Wer bist du?</h2>
                 </div>
-                <div class="sheet__list" data-slot="list"></div>
-                <label class="sheet__label" for="sheet-name">Person hinzufügen</label>
-                <input class="field" id="sheet-name" name="name" autocomplete="off" maxlength="40" placeholder="Name">
-                <div class="swatches" data-slot="swatches"></div>
-                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
-                <button class="btn sheet__actions" type="submit">Hinzufügen</button>
-                <button class="btn" type="button" data-action="close">Fertig</button>
-            </form>
+                <p class="sheet__text" data-slot="label" hidden></p>
+                <div class="sheet__chips" data-slot="chips"></div>
+                <button class="btn" type="button" data-action="back" data-slot="back">Zurück</button>
+                <button class="btn" type="button" data-action="skip">Überspringen</button>
+            </div>
         </template>
 
-        <template id="tpl-sheet-edit">
-            <form class="sheet__body" data-form="save-person">
+        <template id="tpl-sheet-menu">
+            <div class="sheet__body">
                 <div class="sheet__head">
-                    <h2 class="sheet__title" id="sheet-title">Person bearbeiten</h2>
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
                     <span data-slot="badge"></span>
                 </div>
-                <label class="visually-hidden" for="sheet-edit-name">Name</label>
-                <input class="field" id="sheet-edit-name" name="name" autocomplete="off" maxlength="40" required>
+                <button class="btn" type="button" data-action="profile" data-slot="profile">Profil bearbeiten</button>
+                <button class="btn" type="button" data-action="login" data-slot="login">Anmelden</button>
+                <button class="btn" type="button" data-action="add" data-slot="add">Person hinzufügen</button>
+                <button class="btn" type="button" data-action="people" data-slot="people">Personen verwalten</button>
+                <button class="btn" type="button" data-action="log" data-slot="log">Änderungsprotokoll</button>
+                <button class="btn" type="button" data-action="privacy">Datenschutz</button>
+                <button class="btn btn--link" type="button" data-action="logout">Abmelden</button>
+                <button class="btn sheet__actions" type="button" data-action="close">Abbrechen</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-profile">
+            <form class="sheet__body" data-form="profile">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Profil bearbeiten</h2>
+                    <span data-slot="badge"></span>
+                </div>
+                <label class="visually-hidden" for="sheet-profile-name">Name</label>
+                <input class="field" id="sheet-profile-name" name="name" autocomplete="off" maxlength="40" required>
+                <p class="sheet__label">Farbe</p>
                 <div class="swatches" data-slot="swatches"></div>
                 <p class="sheet__error" data-slot="error" role="alert" hidden></p>
                 <button class="btn sheet__actions" type="submit">Speichern</button>
-                <button class="btn" type="button" data-action="remove">Entfernen</button>
-                <button class="btn" type="button" data-action="people">Abbrechen</button>
+                <button class="btn" type="button" data-action="close">Abbrechen</button>
+            </form>
+        </template>
+
+        <template id="tpl-sheet-people">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Personen verwalten</h2>
+                </div>
+                <div class="sheet__choices sheet__choices--filter" data-slot="groups"></div>
+                <div class="sheet__list" data-slot="list"></div>
+                <p class="sheet__text" data-slot="empty" hidden></p>
+                <button class="btn sheet__actions" type="button" data-action="add">Person hinzufügen</button>
+                <button class="btn" type="button" data-action="close">Fertig</button>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-person">
+            <form class="sheet__body" data-form="person">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title" data-slot="title"></h2>
+                    <span data-slot="badge"></span>
+                </div>
+                <label class="visually-hidden" for="sheet-person-name">Name</label>
+                <input class="field" id="sheet-person-name" name="name" autocomplete="off" maxlength="40" placeholder="Name">
+                <p class="sheet__label">Gruppe</p>
+                <div class="sheet__choices" data-slot="groups"></div>
+                <p class="sheet__label">Rolle</p>
+                <div class="sheet__choices" data-slot="roles"></div>
+                <p class="sheet__label">Farbe</p>
+                <div class="swatches" data-slot="swatches"></div>
+                <p class="sheet__error" data-slot="error" role="alert" hidden></p>
+                <button class="btn sheet__actions" type="submit" data-slot="submit"></button>
+                <button class="btn" type="button" data-action="remove" data-slot="remove">Entfernen</button>
+                <button class="btn" type="button" data-action="people-back">Abbrechen</button>
             </form>
         </template>
 
         <template id="tpl-sheet-remove">
-            <form class="sheet__body" data-form="remove-person">
+            <div class="sheet__body">
                 <div class="sheet__head">
                     <h2 class="sheet__title" id="sheet-title">Person entfernen</h2>
                     <span data-slot="badge"></span>
                 </div>
-                <label class="visually-hidden" for="sheet-password">Passwort</label>
-                <input class="field" id="sheet-password" name="password" type="password" autocomplete="off" placeholder="Passwort" required>
+                <p class="sheet__text">Kommende Schichten dieser Person werden wieder frei.</p>
                 <p class="sheet__error" data-slot="error" role="alert" hidden></p>
-                <button class="btn sheet__actions" type="submit">Entfernen</button>
+                <button class="btn sheet__actions" type="button" data-action="confirm-remove">Entfernen</button>
                 <button class="btn" type="button" data-action="edit-person">Abbrechen</button>
-            </form>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-log">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Änderungsprotokoll</h2>
+                </div>
+                <div class="sheet__choices sheet__choices--filter" data-slot="groups"></div>
+                <div class="log" data-slot="list"></div>
+                <p class="sheet__text sheet__text--secondary">Einträge älter als 12 Monate werden automatisch gelöscht.</p>
+                <button class="btn sheet__actions" type="button" data-action="close">Schließen</button>
+            </div>
+        </template>
+
+        <template id="tpl-log-day">
+            <section class="log__day">
+                <h3 class="month">
+                    <span data-slot="label"></span>
+                    <span class="month__info" data-slot="info"></span>
+                </h3>
+                <div class="log__entries" data-slot="entries"></div>
+            </section>
+        </template>
+
+        <template id="tpl-log-entry">
+            <div class="log-entry">
+                <span class="log-entry__text" data-slot="text"></span>
+                <span data-slot="tag"></span>
+            </div>
+        </template>
+
+        <template id="tpl-sheet-privacy">
+            <div class="sheet__body">
+                <div class="sheet__head">
+                    <h2 class="sheet__title" id="sheet-title">Datenschutz</h2>
+                </div>
+                <p class="sheet__text">Gespeichert werden nur Vorname, Farbe, Gruppe, die eingetragenen Schichten und ein Änderungsprotokoll (wer hat wann was geändert). Das Protokoll sehen nur Admins, Einträge werden nach 12 Monaten gelöscht.</p>
+                <p class="sheet__text">Keine Werbung, kein Tracking, keine Cookies. Zugangscode und gewählte Person liegen nur auf deinem Gerät.</p>
+                <p class="sheet__text">Die App läuft bei Cloudflare (Cloudflare, Inc., USA), die Datenbank liegt in Westeuropa. Beim Aufruf verarbeitet Cloudflare technisch notwendige Verbindungsdaten wie die IP-Adresse. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert.</p>
+                <p class="sheet__text">Konzept und Umsetzung: Raffael Stüken, <a href="mailto:post@raffaelstueken.de">post@raffaelstueken.de</a>. Fragen oder Löschwünsche gerne dorthin oder an die Admins.</p>
+                <button class="btn sheet__actions" type="button" data-action="close">Schließen</button>
+            </div>
         </template>
     </body>
 </html>

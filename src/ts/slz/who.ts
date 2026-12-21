@@ -4,11 +4,12 @@ import { storage } from '@ts/humans/storage';
 import { publish, subscribe } from '@ts/humans/helper';
 
 /**
- * Who - Greeting in the header ("Moin Eva ···"), a random greeting per visit
+ * Who - Header: group name and greeting ("Moin Eva ···"), a random greeting per visit
  * Coming back to the app after a longer break counts as a new visit.
- * Opens the "Wer bist du?" sheet.
+ * Without a person it says "Nur ansehen". Opens the menu.
  *
  * DOM Hooks:
+ * - `.js-head-title` - group name
  * - `.js-who` - trigger button
  * - `.js-who-label` - greeting text
  */
@@ -16,12 +17,14 @@ export default class Who {
     static #instance: Who;
 
     protected ui = {
+        title: '.js-head-title',
         trigger: '.js-who',
         label: '.js-who-label',
     };
 
     protected store = Store.getInstance();
     protected label: HTMLElement | null = null;
+    protected title: HTMLElement | null = null;
     protected greeting = this.pickGreeting();
     protected hiddenAt: number | null = null;
 
@@ -38,9 +41,10 @@ export default class Who {
 
     protected init(): void {
         this.label = document.querySelector(this.ui.label);
+        this.title = document.querySelector(this.ui.title);
 
         document.querySelector(this.ui.trigger)?.addEventListener('click', () => {
-            if (this.store.isLoaded) publish('sheet.requested', { name: 'who' });
+            if (this.store.isLoaded) publish('sheet.requested', { name: 'menu' });
         });
 
         document.addEventListener('visibilitychange', () => this.handleVisibility());
@@ -74,8 +78,11 @@ export default class Who {
     }
 
     protected render(): void {
-        if (!this.label) return;
-        const me = this.store.me;
-        this.label.textContent = me ? `${this.greeting} ${me.name}` : 'Wer bist du?';
+        const { me, group, isLoaded } = this.store;
+        const title = group?.title ?? config.title;
+        if (this.title && this.title.textContent !== title) this.title.textContent = title;
+        if (this.label) {
+            this.label.textContent = me ? `${this.greeting} ${me.name}` : isLoaded ? 'Nur ansehen' : '';
+        }
     }
 }

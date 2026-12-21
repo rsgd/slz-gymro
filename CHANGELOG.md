@@ -4,6 +4,15 @@
 
 - Testumgebung: Vorschauen (`develop`, Feature-Branches) nutzen eine eigene Datenbank `slz-gymro-staging` mit Beispieldaten und zeigen oben das Band „Testumgebung“
 - `npm run db:migrate:staging` und `npm run db:seed:staging`
+- Alle Gruppen (Mo–Fr) und Springer in einer App: nach dem Zugangscode „In welcher Gruppe bist du?“ (nur Gruppen mit Personen), dann „Wer bist du?“. „Überspringen“ heißt nur ansehen; wer etwas ändern will, wird nach dem Namen gefragt
+- Springer sehen alle Tage mit Gruppen, Datum mit Wochentag („Fr 05.02.“), in schmalen Zeilen ohne Uhrzeit
+- Eintragen nur für Personen der Gruppe des Tages und Springer
+- Admins: Admin-Passwort statt Code, dann Admin auswählen. Person hinzufügen (Name, Gruppe, Rolle, Farbe), Personen verwalten, Änderungsprotokoll (12 Monate)
+- Alle anderen ändern nur das eigene Profil (Name, Farbe)
+- Menü (···): Profil bearbeiten, Datenschutz, Abmelden; „Abbrechen“ immer ganz unten
+- Farben: 8 neue ruhige Farben (24 insgesamt), es erscheinen nur die in der Gruppe freien Farben, nach Farbton sortiert
+- Gleiche Vornamen in einer Gruppe mit Kürzel („Anna K.“)
+- Migration `0002_groups_admins_log.sql`: Spalte `people.admin`, Tabelle `log`
 
 ## 0.9.2 – 2026-12-17
 

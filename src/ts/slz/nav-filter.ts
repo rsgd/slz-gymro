@@ -63,6 +63,8 @@ export default class NavFilter {
             if (color) item.style.setProperty('--_tag-color', `var(--tag-${color})`);
 
             item.textContent = (active ? item.dataset.labelActive : item.dataset.label) ?? '';
+            // "Meine" needs a person
+            item.hidden = item.dataset.filter === 'mine' && !this.store.me;
         }
     }
 }

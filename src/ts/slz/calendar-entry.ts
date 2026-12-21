@@ -1,4 +1,4 @@
-import { config } from '@ts/slz/config';
+import { config, groupOfDate } from '@ts/slz/config';
 import { cInfo } from '@ts/humans/helper';
 
 /**
@@ -20,7 +20,7 @@ export function addToCalendar(date: string, slot: number): void {
         const url = new URL('https://calendar.google.com/calendar/render');
         url.search = new URLSearchParams({
             action: 'TEMPLATE',
-            text: `${config.group} · ${name}`,
+            text: `${groupOfDate(date)?.title ?? config.title} · ${name}`,
             dates: `${time(start)}/${time(end)}`,
             ctz: 'Europe/Berlin',
             details: `${name}schicht ${config.shiftTimes[slot]}`,

@@ -14,7 +14,8 @@ export class ApiError extends Error {
 /**
  * Api - Thin client for the Pages Functions API under /api
  *
- * Every request carries the access code stored on the device.
+ * Every request carries the access code stored on the device and the chosen person
+ * (`X-Person-Id`, written to the change log).
  * Every write returns the full schedule state.
  * Failures are thrown as ApiError with a German message; status 0 = no connection.
  */
@@ -43,17 +44,33 @@ export default class Api {
         payload?: unknown,
         headers: Record<string, string> = {},
     ): Promise<ScheduleData> {
+        const body = await this.json<Partial<ScheduleData>>(method, path, payload, headers);
+
+        // Not our API, e.g. the login page of a public wifi
+        if (!body.people) throw new ApiError(0, this.config.networkError);
+
+        return body as ScheduleData;
+    }
+
+    /** Any JSON answer, e.g. the change log */
+    public async json<T>(
+        method: string,
+        path: string,
+        payload?: unknown,
+        headers: Record<string, string> = {},
+    ): Promise<T> {
         const response = await this.send(path, {
             method,
             headers: {
                 'x-access-code': storage.get(config.storageKeys.code) ?? '',
+                'x-person-id': storage.get(config.storageKeys.me) ?? '',
                 ...(payload === undefined ? {} : { 'content-type': 'application/json' }),
                 ...headers,
             },
             body: payload === undefined ? undefined : JSON.stringify(payload),
         });
 
-        let body: { error?: string } & Partial<ScheduleData> = {};
+        let body: { error?: string } & Partial<T> = {};
         try {
             body = await response.json();
         } catch {
@@ -64,10 +81,7 @@ export default class Api {
             throw new ApiError(response.status, body.error ?? this.config.fallbackError);
         }
 
-        // Not our API, e.g. the login page of a public wifi
-        if (!body.people) throw new ApiError(0, this.config.networkError);
-
-        return body as ScheduleData;
+        return body as T;
     }
 
     /** The browser's own network errors are technical and in English */

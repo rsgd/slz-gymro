@@ -94,9 +94,83 @@
     color: var(--text-secondary);
 }
 
+// Labels like "Farbe" or "Gruppe": same style as the sheet title
 .sheet__label {
+    @include text-style("strong");
     padding-block: var(--space-225) var(--space-50);
+}
+
+// Running text, e.g. Datenschutz
+.sheet__text {
+    padding-block-end: var(--space-100);
+
+    a {
+        text-decoration: underline;
+    }
+}
+
+.sheet__text--secondary {
+    padding-block-start: var(--space-150);
     color: var(--text-secondary);
+}
+
+// Segmented choice (group, role): one button pressed
+.sheet__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-75);
+}
+
+.choice {
+    display: inline-flex;
+    align-items: center;
+    block-size: var(--size-tag);
+    padding-inline: var(--space-175);
+    border-radius: var(--radius-tag);
+    background-color: var(--bg-element);
+
+    @include hover() {
+        background-color: var(--bg-element-hover);
+    }
+
+    &[aria-pressed="true"] {
+        color: var(--bg-page);
+        background-color: var(--text-primary);
+    }
+}
+
+// Group filter above a list (Personen verwalten, Protokoll)
+.sheet__choices--filter {
+    padding-block-end: var(--space-150);
+}
+
+// Change log: days like the months in the plan, one grey line per change
+.log {
+    display: grid;
+    gap: var(--space-300);
+    padding-block-start: var(--space-150);
+}
+
+.log__entries {
+    display: grid;
+    gap: var(--space-50);
+    padding-block-start: var(--space-50);
+}
+
+.log-entry {
+    display: flex;
+    align-items: center;
+    gap: var(--space-150);
+    min-block-size: var(--size-element);
+    padding: var(--space-100) var(--space-100) var(--space-100) var(--space-225);
+    border-radius: var(--radius-element);
+    color: var(--text-secondary);
+    background-color: var(--bg-element);
+}
+
+.log-entry__text {
+    flex: 1;
+    min-inline-size: 0;
 }
 
 .sheet__chips {

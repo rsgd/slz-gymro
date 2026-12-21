@@ -26,3 +26,9 @@
     border-radius: var(--space-100);
     font-size: 0.875rem;
 }
+
+// Change log: people that no longer exist, or "Admin"
+.tag--neutral {
+    color: var(--text-primary);
+    background-color: var(--bg-element-hover);
+}

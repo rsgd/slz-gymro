@@ -1,11 +1,13 @@
 import Api, { ApiError } from '@ts/slz/api';
-import { config } from '@ts/slz/config';
+import { config, groupByKey, groupOfDate } from '@ts/slz/config';
 import { storage } from '@ts/humans/storage';
 import { cError, publish } from '@ts/humans/helper';
 import type {
     Connection,
     Ferien,
     Filter,
+    Group,
+    LogEntry,
     Person,
     SavedSchedule,
     ScheduleData,
@@ -15,7 +17,9 @@ import type {
 /**
  * Store - Single source of truth for the schedule state
  *
- * Holds server data, the device person ("me") and the active filter.
+ * Holds server data, the device person ("me"), the shown group and the active filter.
+ * A chosen person sees the days of their group (Springer: all days).
+ * Without a person the plan is read only: one group, or all days.
  * The last known schedule stays on the device, so the app also opens without a connection.
  *
  * Events:
@@ -34,6 +38,8 @@ export default class Store {
     protected syncedAt: number | null = null;
     protected state: Connection = 'ok';
     protected meId: string | null = storage.get(config.storageKeys.me);
+    /** Shown group without a person: group key, 'alle' or null (not asked yet) */
+    protected viewGroup: string | null = storage.get(config.storageKeys.group);
     protected activeFilter: Filter = 'all';
 
     protected constructor() {}
@@ -69,7 +75,58 @@ export default class Store {
     }
 
     public get filter(): Filter {
-        return this.activeFilter;
+        // "Meine" needs a person
+        return this.activeFilter === 'mine' && !this.me ? 'all' : this.activeFilter;
+    }
+
+    /** Logged in with the admin password */
+    public get isAdmin(): boolean {
+        return Boolean(this.data.admin);
+    }
+
+    /** Admin password and an admin person chosen: may manage people and read the log */
+    public get canManage(): boolean {
+        return this.isAdmin && Boolean(this.me?.admin);
+    }
+
+    /** Went through "In welcher Gruppe / Wer bist du?" (chose a person or skipped) */
+    public get hasChosen(): boolean {
+        return Boolean(this.me) || this.viewGroup !== null;
+    }
+
+    /** Group of the plan on screen, undefined = all days */
+    public get group(): Group | undefined {
+        return groupByKey(this.me?.grp ?? this.viewGroup);
+    }
+
+    /** Weekdays shown: the group's day, or all days that have a group with people (Springer, overview) */
+    public get weekdays(): number[] {
+        const weekday = this.group?.weekday;
+        if (weekday) return [weekday];
+
+        const days = config.groups
+            .filter((g) => g.weekday && this.peopleIn(g.key).length)
+            .map((g) => g.weekday as number);
+        return days.length ? days : [1, 2, 3, 4, 5];
+    }
+
+    /** Groups with at least one person that can be chosen (no admins), in config order */
+    public get groupsWithPeople(): Group[] {
+        return config.groups.filter((g) => this.peopleIn(g.key).some((p) => !p.admin));
+    }
+
+    public peopleIn(grp: string): Person[] {
+        return this.data.people.filter((p) => p.grp === grp);
+    }
+
+    /** Who can be put on a shift of this day: the day's group (Springer sign up themselves) */
+    public peopleFor(date: string): Person[] {
+        return this.peopleIn(groupOfDate(date)?.key ?? '');
+    }
+
+    /** Can take this shift: members of the day's group and Springer */
+    public canTake(person: Person | undefined, date: string): boolean {
+        return Boolean(person && (person.grp === 'springer' || person.grp === groupOfDate(date)?.key));
     }
 
     /** "test" on the test environment, otherwise null */
@@ -103,6 +160,32 @@ export default class Store {
         this.meId = id;
         storage.set(config.storageKeys.me, id);
         publish('store.updated');
+    }
+
+    /** Read only: shows one group, or all days ('alle') */
+    public setViewGroup(key: string | null): void {
+        this.viewGroup = key ?? 'alle';
+        storage.set(config.storageKeys.group, this.viewGroup);
+        publish('store.updated');
+    }
+
+    /** Removes code, person and schedule from this device, then asks for the code */
+    public logout(): void {
+        for (const key of ['code', 'me', 'group', 'schedule'] as const) {
+            storage.set(config.storageKeys[key], null);
+        }
+        this.meId = null;
+        this.viewGroup = null;
+        this.activeFilter = 'all';
+        this.reset();
+        publish('store.unauthorized');
+    }
+
+    /** Change log, admins only */
+    public async log(grp = ''): Promise<LogEntry[]> {
+        const query = grp ? `?grp=${encodeURIComponent(grp)}` : '';
+        const { log } = await this.api.json<{ log: LogEntry[] }>('GET', `log${query}`);
+        return log;
     }
 
     public setFilter(filter: Filter): void {
@@ -211,13 +294,17 @@ export default class Store {
 
         storage.set(config.storageKeys.code, null);
         storage.set(config.storageKeys.schedule, null);
+        this.reset();
+        publish('store.unauthorized', { error: 'Der Code stimmt nicht mehr.' });
+        return true;
+    }
+
+    protected reset(): void {
         this.data = { people: [], shifts: [], closures: [] };
         this.loaded = false;
         this.syncedAt = null;
         this.state = 'ok';
         publish('store.updated');
-        publish('store.unauthorized', { error: 'Der Code stimmt nicht mehr.' });
-        return true;
     }
 
     protected setConnection(state: Connection): void {
@@ -254,7 +341,9 @@ export default class Store {
         data.people.sort((a, b) => a.name.localeCompare(b.name, 'de', { sensitivity: 'base' }));
         this.data = data;
         this.loaded = true;
-        if (this.meId && !this.person(this.meId)) {
+        // Person removed, or an admin person without the admin password
+        const me = this.person(this.meId);
+        if (this.meId && (!me || (me.admin && !data.admin))) {
             this.meId = null;
             storage.set(config.storageKeys.me, null);
         }

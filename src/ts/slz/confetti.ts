@@ -123,7 +123,7 @@ export default class Confetti {
     protected colors(own: number): string[] {
         const style = getComputedStyle(document.documentElement);
         const read = (n: number): string => style.getPropertyValue(`--tag-${n}`).trim();
-        const others = Array.from({ length: 16 }, (_, i) => i + 1)
+        const others = Array.from({ length: 16 }, (_, i) => i + 1) // the bright ones
             .filter((n) => n !== own)
             .sort(() => Math.random() - 0.5)
             .slice(0, this.config.colors - 1);
