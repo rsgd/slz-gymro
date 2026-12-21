@@ -46,6 +46,7 @@
 @use "attributes/attributes.hidden";
 
 // COMPONENTS
+@use "components/components.stage" as *;
 @use "components/components.head" as *;
 @use "components/components.dots" as *;
 @use "components/components.status" as *;

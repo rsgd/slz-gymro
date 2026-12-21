@@ -9,6 +9,7 @@ import NavFilter from '@ts/slz/nav-filter';
 import Status from '@ts/slz/status';
 import Toast from '@ts/slz/toast';
 import Confetti from '@ts/slz/confetti';
+import Stage from '@ts/slz/stage';
 
 onReady(() => {
     // UI components subscribe to store events, so they initialize first
@@ -19,6 +20,7 @@ onReady(() => {
     Status.getInstance();
     NavFilter.getInstance();
     Confetti.getInstance();
+    Stage.getInstance();
 
     Store.getInstance()
         .load()

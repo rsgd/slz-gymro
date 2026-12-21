@@ -28,6 +28,8 @@ export interface ScheduleData {
     shifts: Shift[];
     closures: Closure[];
     ferien?: Ferien[];
+    /** Set on the test environment */
+    stage?: string | null;
 }
 
 /** Last known schedule on this device */

@@ -18,6 +18,8 @@
     "format": "prettier --write \"src/**/*.{ts,scss}\" \"functions/**/*.ts\" index.html",
     "db:migrate:local": "wrangler d1 migrations apply slz-gymro --local",
     "db:migrate": "wrangler d1 migrations apply slz-gymro --remote",
+    "db:migrate:staging": "wrangler d1 migrations apply slz-gymro-staging --remote --env preview",
+    "db:seed:staging": "wrangler d1 execute slz-gymro-staging --remote --env preview --file scripts/seed-staging.sql",
     "deploy": "npm run build && wrangler pages deploy --branch main",
     "deploy:develop": "npm run build && wrangler pages deploy --branch develop"
   },

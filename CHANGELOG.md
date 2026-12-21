@@ -1,5 +1,10 @@
 # Changelog
 
+## Unveröffentlicht
+
+- Testumgebung: Vorschauen (`develop`, Feature-Branches) nutzen eine eigene Datenbank `slz-gymro-staging` mit Beispieldaten und zeigen oben das Band „Testumgebung“
+- `npm run db:migrate:staging` und `npm run db:seed:staging`
+
 ## 0.9.2 – 2026-12-17
 
 - „Meine Schichten“: Jede eigene Schicht trägt rechts einen Kreis in der eigenen Farbe

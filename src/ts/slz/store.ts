@@ -72,6 +72,11 @@ export default class Store {
         return this.activeFilter;
     }
 
+    /** "test" on the test environment, otherwise null */
+    public get stage(): string | null {
+        return this.data.stage ?? null;
+    }
+
     /** School holidays from the API plus extra days off from the config */
     public get ferien(): Ferien[] {
         return [

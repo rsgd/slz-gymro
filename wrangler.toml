@@ -7,3 +7,15 @@ binding = "DB"
 database_name = "slz-gymro"
 database_id = "b43ab29d-d722-41c7-b08b-e259b0e88219"
 migrations_dir = "migrations"
+
+# Preview (develop and every other branch except main): own database, never live data
+[env.preview]
+
+[env.preview.vars]
+STAGE = "test"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "slz-gymro-staging"
+database_id = "f4c1b23c-e17e-4d49-9c54-260234a5485f"
+migrations_dir = "migrations"

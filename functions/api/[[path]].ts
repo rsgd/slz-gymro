@@ -5,6 +5,7 @@
  * - DB              D1 database
  * - ACCESS_CODE     Access code for everyone (secret)
  * - ADMIN_PASSWORD  Password for removing people (secret)
+ * - STAGE           Set on the preview ("test"): the app shows a test banner
  *
  * Every request needs the header `X-Access-Code`, except the calendar file
  * (GET /api/ics/:date/:slot), which contains no data from the database.
@@ -14,6 +15,7 @@ interface Env {
     DB?: D1Database;
     ACCESS_CODE?: string;
     ADMIN_PASSWORD?: string;
+    STAGE?: string;
 }
 
 type Body = Record<string, unknown>;
@@ -28,6 +30,9 @@ const GROUP_NAME = 'SLZ Freitagsgruppe';
 const SHIFT_NAMES = ['Früh', 'Spät'];
 const SHIFT_TIMES = ['09:30–11:30', '11:30–13:30'];
 const COLORS = 16;
+
+// Set per request from env.STAGE (the same for the whole deployment)
+let stage: string | null = null;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const json = (data: unknown, status = 200): Response =>
@@ -160,6 +165,7 @@ async function state(db: D1Database): Promise<Response> {
         shifts: shifts.results,
         closures: closures.results,
         ferien: holidays,
+        stage,
     });
 }
 
@@ -405,6 +411,7 @@ export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, para
     if (!(await same(code, env.ACCESS_CODE))) return fail(401, 'Falscher Zugangscode.');
 
     const db = env.DB;
+    stage = env.STAGE ?? null;
 
     try {
         // GET /api/state

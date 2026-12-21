@@ -26,9 +26,10 @@ Gleiche Konventionen wie studio-voile (`HTML-CSS-GUIDE.md`, `TYPESCRIPT-GUIDE.md
 
 Die App ist seit 0.7.0 im echten Einsatz. In der D1-Datenbank stehen echte Personen und Schichten. Deshalb:
 
-- **Vorschau (`develop`) und Produktion teilen sich derzeit dieselbe D1-Datenbank.** Alles, was auf der Vorschau eingetragen, freigegeben oder gelöscht wird, ist live. Auf der Vorschau nur lesend testen, bis es eine eigene Staging-Datenbank gibt.
-- Schreibende Tests (Eintragen, Freigeben, Personen anlegen/löschen, Schließen) nur lokal (`npm run dev`, lokale D1) oder gegen eine Staging-Datenbank.
-- Kein `wrangler d1 execute --remote` und kein `npm run db:migrate` gegen die Produktionsdatenbank ohne ausdrückliches OK im Chat. Vorher ein Backup ziehen (`wrangler d1 export slz-gymro --remote --output backup-<datum>.sql`) und die Migration zuerst lokal bzw. auf Staging ausführen.
+- **Produktion (`main`) nutzt die D1 `slz-gymro`, alle Vorschauen (`develop` und jeder andere Branch) die D1 `slz-gymro-staging`** (`[env.preview]` in `wrangler.toml`). Die Vorschau zeigt oben das Band „Testumgebung“ (API liefert `stage: "test"`).
+- Schreibende Tests (Eintragen, Freigeben, Personen anlegen/löschen, Schließen) nur lokal (`npm run dev`, lokale D1) oder auf der Vorschau. Staging zurücksetzen: `npm run db:seed:staging` (Beispieldaten aus `scripts/seed-staging.sql`).
+- Wrangler-Befehle für Staging immer mit `--env preview` und dem Namen `slz-gymro-staging`. Befehle ohne `--env` zielen auf die Live-Datenbank.
+- Kein `wrangler d1 execute --remote` und kein `npm run db:migrate` gegen die Produktionsdatenbank ohne ausdrückliches OK im Chat. Vorher ein Backup ziehen (`wrangler d1 export slz-gymro --remote --output backup-<datum>.sql`) und die Migration zuerst lokal und auf Staging ausführen (`npm run db:migrate:staging`).
 - Migrationen nur abwärtskompatibel (Spalten/Tabellen ergänzen, nichts umbenennen oder löschen), weil Code und Datenbank getrennt ausgerollt werden. Aufräumen erst in einem späteren Release.
 - Merge nach `main` (= Produktion) nur, wenn der User es im Chat ausdrücklich verlangt. Feature-Arbeit auf `develop` oder Feature-Branches.
 - Notfall: D1 Time Travel stellt die Datenbank auf einen Zeitpunkt der letzten 30 Tage zurück (`wrangler d1 time-travel restore`).
