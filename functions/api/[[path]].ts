@@ -594,7 +594,9 @@ export const onRequest: PagesFunction<Env, 'path'> = async ({ request, env, para
     if (!env.ACCESS_CODE) return fail(500, 'Zugangscode ist nicht eingerichtet.');
 
     const code = request.headers.get('x-access-code') ?? '';
-    const isAdmin = Boolean(env.ADMIN_PASSWORD) && (await same(code, env.ADMIN_PASSWORD ?? ''));
+    // An admin password equal to the access code would make everyone an admin: then no admins at all
+    const adminPassword = env.ADMIN_PASSWORD && env.ADMIN_PASSWORD !== env.ACCESS_CODE ? env.ADMIN_PASSWORD : '';
+    const isAdmin = Boolean(adminPassword) && (await same(code, adminPassword));
     if (!isAdmin && !(await same(code, env.ACCESS_CODE))) {
         return fail(401, 'Falscher Zugangscode.');
     }
