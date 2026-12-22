@@ -252,8 +252,10 @@ export default class Sheet {
     /** Same syntax as a compact row: date, shift, time */
     protected shiftTitle(): DocumentFragment {
         const { date = '', slot: index = 0 } = this.context;
+        const withWeekday = this.store.weekdays.length > 1;
         const fragment = cloneTemplate('tpl-shift-title');
-        fill(fragment, 'date', dayLabel(date, this.store.weekdays.length > 1));
+        fill(fragment, 'date', dayLabel(date, withWeekday));
+        slot(fragment, 'date')?.classList.toggle('sheet__date--weekday', withWeekday);
         fill(fragment, 'name', config.shifts[index] ?? '');
         fill(fragment, 'time', config.shiftTimes[index] ?? null);
         markShiftIcon(fragment, index);

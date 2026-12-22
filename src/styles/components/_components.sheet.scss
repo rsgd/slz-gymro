@@ -82,6 +82,12 @@
 .sheet__date {
     flex: 0 0 3.25rem;
     margin-inline-end: calc(var(--space-150) - var(--space-100));
+    white-space: nowrap;
+}
+
+// With weekday ("Mi 20.01."): same width as the date column in the plan
+.sheet__date--weekday {
+    flex-basis: 4.75rem;
 }
 
 .sheet__name {
