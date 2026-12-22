@@ -110,8 +110,10 @@
 .sheet__text {
     padding-block-end: var(--space-100);
 
+    // Links like the text around them (e-mail in Datenschutz)
     a {
-        text-decoration: underline;
+        color: inherit;
+        text-decoration: none;
     }
 }
 
