@@ -225,9 +225,9 @@ function logEntry(ctx: Ctx, grp: string, text: string): D1PreparedStatement {
         .bind(grp, ctx.actor?.id ?? null, name, text);
 }
 
-/** Entries older than 12 months are deleted with every new entry */
+/** Entries older than one month are deleted with every new entry */
 function logCleanup(ctx: Ctx): D1PreparedStatement {
-    return ctx.db.prepare("DELETE FROM log WHERE at < datetime('now', '-12 months')");
+    return ctx.db.prepare("DELETE FROM log WHERE at < datetime('now', '-1 month')");
 }
 
 async function writeLog(ctx: Ctx, grp: string, text: string): Promise<void> {
