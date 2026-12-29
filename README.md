@@ -4,6 +4,12 @@ Ein einfacher Schichtplan für das Schüler-Selbstlernzentrum (SLZ). Eltern oder
 
 Die App läuft im Browser und lässt sich wie eine App auf dem Handy installieren.
 
+<p>
+  <img src="docs/screenshots/plan.png" width="230" alt="Schichtplan einer Gruppe mit offenen und besetzten Schichten">
+  <img src="docs/screenshots/eintragen.png" width="230" alt="Freie Schicht: selbst übernehmen oder jemand anderen eintragen">
+  <img src="docs/screenshots/menue.png" width="230" alt="Menü eines Mitglieds: Profil bearbeiten, Datenschutz, Abmelden">
+</p>
+
 ## Gruppen und Rollen
 
 | | Sieht | Darf |
@@ -34,11 +40,30 @@ Jede Person gehört zu genau einer Gruppe oder ist Springer. Die Gruppe legt ein
 
 ### Für Admins
 
-Admins melden sich mit dem Admin-Passwort statt des Zugangscodes an und wählen sich dann aus der Liste der Admins. Für andere tauchen Admins nicht unter „Wer bist du?“ auf, stehen aber zum Eintragen in ihrer Gruppe bereit. Ihr Menü hat zusätzlich:
+Admins sind Mitglieder ihrer Gruppe mit einer zusätzlichen Aufgabe: Sie pflegen die Personenliste. Im Plan selbst dürfen sie dasselbe wie alle anderen ihrer Gruppe, also keine Schichten fremder Gruppen besetzen.
+
+| | Mitglied | Admin |
+|---|---|---|
+| Anmelden | Zugangscode, dann Gruppe und Name | Admin-Passwort, dann Name aus der Liste der Admins |
+| Schichten der eigenen Gruppe eintragen, freigeben, Termine schließen | ja | ja |
+| Eigenes Profil (Name, Farbe) | ja | ja |
+| Personen anlegen und entfernen | nein | ja |
+| Name, Farbe, Gruppe und Rolle anderer ändern | nein | ja |
+| Änderungsprotokoll lesen | nein | ja |
+
+Für andere tauchen Admins nicht unter „Wer bist du?“ auf, stehen aber zum Eintragen in ihrer Gruppe bereit. Mit dem normalen Zugangscode kann sich niemand als Admin ausgeben: Wer als Admin geführt wird, kann nur mit dem Admin-Passwort handeln.
+
+<p>
+  <img src="docs/screenshots/menue-admin.png" width="230" alt="Menü eines Admins mit Person hinzufügen, Personen verwalten und Änderungsprotokoll">
+  <img src="docs/screenshots/personen.png" width="230" alt="Personen verwalten: Liste einer Gruppe">
+  <img src="docs/screenshots/protokoll.png" width="230" alt="Änderungsprotokoll nach Tagen">
+</p>
+
+Das Menü der Admins hat zusätzlich:
 
 - **Person hinzufügen:** Name, Gruppe (Mo–Fr oder Springer), Rolle (Mitglied oder Admin) und Farbe. Gleiche Vornamen in einer Gruppe bekommen ein Kürzel („Anna K.“).
 - **Personen verwalten:** Liste je Gruppe. Über `···` lassen sich Name, Gruppe, Rolle und Farbe ändern oder die Person entfernen. Ihre kommenden Schichten werden dann wieder frei.
-- **Änderungsprotokoll:** Wer hat wann was geändert (eintragen, freigeben, schließen, Personen), nach Tagen und Gruppen. Einträge älter als zwölf Monate löscht die App automatisch.
+- **Änderungsprotokoll:** Wer hat wann was geändert (eintragen, freigeben, schließen, Personen), nach Tagen und Gruppen. Einträge älter als ein Monat löscht die App automatisch.
 
 **Erster Admin:** Gibt es noch keinen Admin, zeigt die Admin-Anmeldung alle Personen. Wer sich dort auswählt, wird Admin.
 
@@ -142,4 +167,4 @@ Alle Anfragen außer der Kalenderdatei brauchen den Header `X-Access-Code` (Zuga
 
 ## Lizenz
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Raffael Stüken. Die App darf frei genutzt, angepasst und weitergegeben werden. Der Urheberhinweis und der Lizenztext müssen in Kopien erhalten bleiben.
